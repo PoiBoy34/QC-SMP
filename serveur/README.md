@@ -172,25 +172,39 @@ Vérification : `./outils.sh nethernet` doit montrer la signalisation démarrée
   le DNS de chaque console vers un serveur tiers. Pas installé : à garder en plan B si un modèle
   de console refusait la méthode Amis.
 
-## Accès à distance : Tailscale
+## Accès à distance : NetBird
 
-Avec `tailscale: true` (par défaut), le déploiement installe Tailscale **sur l'hôte Proxmox**,
-qui devient routeur de sous-réseau : tes appareils Tailscale joignent tout le réseau de la maison
-(interface Proxmox, `ssh mc`, `./outils.sh`, `./deploy.sh`) de partout. Les joueurs n'y passent
-jamais.
+Avec `netbird: true`, le déploiement installe NetBird **sur l'hôte Proxmox** et le connecte à
+ton serveur NetBird auto-hébergé (`netbird_url`, https://netbird.mekhorizon.org). L'hôte devient
+*routing peer* : tes appareils NetBird joignent tout le réseau de la maison (interface Proxmox,
+`ssh mc`, `./outils.sh`, `./deploy.sh`) de partout. Les joueurs n'y passent jamais.
 
 - Sur l'hôte plutôt que dans un conteneur : rien à bricoler (pas de `/dev/net/tun` à passer à un
   LXC), et l'accès reste possible quand une VM ou un conteneur est en panne, c'est-à-dire
   justement quand on en a besoin.
-- Paquet officiel (dépôt pkgs.tailscale.com, comme l'installateur de Tailscale). Seul ce dépôt
+- Paquet officiel (dépôt pkgs.netbird.io, comme l'installateur de NetBird). Seul ce dépôt
   est mis à jour : sans abonnement Proxmox, un `apt update` complet échoue sur le dépôt *enterprise*.
-- `--accept-dns=false` : Proxmox garde la main sur son DNS. Routage IPv4 seulement, pour ne pas
-  couper l'IPv6 automatique de l'hôte.
-- Connexion : clé `tailscale_authkey` dans `secrets.yml`, ou `./outils.sh tailscale` (lien à ouvrir).
-- Une seule fois, dans la console Tailscale : approuver la route `192.168.2.0/24` et désactiver
-  l'expiration de la clé de l'hôte (voir le [mini guide](DEPLOIEMENT.md), étape 5).
-- Depuis un tailnet, la VM voit les connexions arriver de l'IP de l'hôte (Tailscale les traduit) :
-  le pare-feu de la VM, qui accepte SSH depuis le réseau local et l'hôte, n'a rien à changer.
+- `--disable-dns` : Proxmox garde la main sur son DNS. `--disable-client-routes` : l'hôte ne
+  prend jamais les routes des autres pairs (sortie Internet, etc.). Routage IPv4 seulement,
+  pour ne pas couper l'IPv6 automatique de l'hôte.
+- Connexion : clé `netbird_setup_key` dans `secrets.yml` (passée par un fichier effacé tout de
+  suite), ou `./outils.sh netbird` (lien à ouvrir).
+- Une seule fois, dans le tableau de bord NetBird : la route `192.168.2.0/24` par l'hôte
+  (voir le [mini guide](DEPLOIEMENT.md), étape 5).
+- Avec *Masquerade*, la VM voit les connexions arriver de l'IP de l'hôte : le pare-feu de la
+  VM, qui accepte SSH depuis le réseau local et l'hôte, n'a rien à changer.
+- Tailscale, utilisé avant, est désinstallé de l'hôte une fois NetBird connecté.
+
+## Packs et événements saisonniers (ex. Noël)
+
+- **Bedrock** : dépose le `.mcpack` dans `contenu/packs-bedrock/`. Geyser l'envoie à chaque
+  connexion après `./deploy.sh --tags serveur`. Retire-le du dossier et redéploie : il
+  disparaît aussi du serveur.
+- **Java** : une ligne dans `modpacks/LQDM/resourcepacks.txt` (pack Modrinth), puis `./publish.sh`.
+- **Plugin de Noël** (SMP) : [Christmas Season](https://modrinth.com/plugin/christmas-season),
+  éteint tant qu'on ne l'allume pas. `./outils.sh snapshot` d'abord (il change les biomes),
+  puis `./outils.sh cmd smp "xmas on"` ; en janvier, `./outils.sh cmd smp "xmas off"` remet
+  tout comme avant. Les joueurs : `/advent` (calendrier de l'Avent), `/xmasoptout`.
 
 ## Discord : tchat relié au jeu
 
@@ -234,7 +248,7 @@ serveur accepte ensuite automatiquement les demandes d'ami.
 ## Panneau de contrôle
 
 `https://mc.qcsmp.mekhorizon.org:8443` (le domaine du jeu, port `panneau_port`). Dans un
-navigateur, de partout, sans Tailscale :
+navigateur, de partout, sans NetBird :
 
 - **Tableau de bord** : chaque serveur (en marche ou non, CPU, mémoire, joueurs), mémoire,
   CPU et disque de la VM ; démarrer, arrêter, redémarrer ; annonce à tous les joueurs.
@@ -270,7 +284,7 @@ en HTTP).
 ./outils.sh console smp              # console (« exit » pour sortir, le serveur continue)
 ./outils.sh logs proxy
 ./outils.sh snapshot                 # instantané Proxmox avant un tournage
-./outils.sh tailscale                # connecter Tailscale sur l'hôte, ou voir son état
+./outils.sh netbird                  # connecter NetBird sur l'hôte, ou voir son état
 ./outils.sh maj                      # mettre à jour Paper, Geyser, plugins
 ./outils.sh panneau                  # adresse, comptes et mots de passe du panneau web
 ./outils.sh erreurs spawn            # erreurs Skript et datapacks d'un serveur

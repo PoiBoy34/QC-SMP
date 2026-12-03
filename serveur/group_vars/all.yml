@@ -2,8 +2,9 @@
 
 base: /opt/minecraft
 cloudflare_api_token: ""     # défini dans secrets.yml
-tailscale_authkey: ""        # défini dans secrets.yml (facultatif)
-tailscale: false
+netbird_setup_key: ""        # défini dans secrets.yml (facultatif)
+netbird: false
+netbird_url: ""
 liste_blanche: true
 taille_lobby: 300
 xbox_retirer_amis_inactifs: false
@@ -45,5 +46,5 @@ url_pack_contenu: https://raw.githubusercontent.com/PoiBoy34/QC-SMP/main/modpack
 # s'il n'existe pas encore pour la version de Minecraft, le serveur démarre quand même.
 modrinth_par_type:
   spawn: "luckperms?,fancynpcs?,fastasyncworldedit?,viaversion?"
-  smp: "luckperms?,coreprotect?,viaversion?,chunky?,huskhomes?"   # chunky : pré-génération ; huskhomes : homes, /tpa, /rtp, /back
+  smp: "luckperms?,coreprotect?,viaversion?,chunky?,huskhomes?,christmas-season?"   # chunky : pré-génération ; huskhomes : homes, /tpa, /rtp, /back ; christmas-season : événement de Noël (/xmas on|off)
   minijeu: "luckperms?,skbee?,viaversion?"

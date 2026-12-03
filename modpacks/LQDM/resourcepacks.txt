@@ -3,3 +3,7 @@
 #
 # Le resource pack du serveur (fait maison) ne va pas ici : dépose son .zip dans
 # modpacks/LQDM/resourcepacks/ puis lance ./publish.sh.
+
+# Noël (saison) : retire la ligne en janvier, puis ./publish.sh.
+# Le pack Bedrock équivalent est dans contenu/packs-bedrock/.
+default-style-christmas-pack?

@@ -284,15 +284,42 @@
     label: "{{ item.0.nom }}"
   register: contenu_items_sk
 
-- name: Contenu — pack Bedrock des items, envoyé par Geyser
+# Packs Bedrock envoyés par Geyser à chaque connexion : celui des items (généré) et ceux
+# déposés à la main dans contenu/packs-bedrock/ (ex. un pack de Noël).
+- name: Contenu — packs Bedrock (items + contenu/packs-bedrock), envoyés par Geyser
   ansible.builtin.copy:
     src: "{{ item }}"
     dest: "{{ base }}/proxy/plugins/Geyser-Velocity/packs/"
     owner: "{{ uid_mc }}"
     group: "{{ uid_mc }}"
     mode: "0644"
-  with_fileglob:
-    - "{{ playbook_dir }}/../contenu/generes/bedrock/*.mcpack"
+  loop: "{{ packs_bedrock }}"
+  loop_control:
+    label: "{{ item | basename }}"
+  vars:
+    packs_bedrock: >-
+      {{ query('ansible.builtin.fileglob', playbook_dir ~ '/../contenu/generes/bedrock/*.mcpack')
+         + query('ansible.builtin.fileglob', playbook_dir ~ '/../contenu/packs-bedrock/*.mcpack') }}
+  notify: redemarrer proxy
+
+# Un pack retiré du dépôt (ex. Noël terminé) disparaît aussi du serveur.
+- name: Contenu — packs Bedrock présents sur le serveur
+  ansible.builtin.find:
+    paths: "{{ base }}/proxy/plugins/Geyser-Velocity/packs"
+    patterns: ["*.mcpack"]
+  register: packs_bedrock_serveur
+
+- name: Contenu — retirer les packs Bedrock qui ne sont plus dans le dépôt
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ packs_bedrock_serveur.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  when: >-
+    (item.path | basename) not in
+    (query('ansible.builtin.fileglob', playbook_dir ~ '/../contenu/generes/bedrock/*.mcpack')
+     + query('ansible.builtin.fileglob', playbook_dir ~ '/../contenu/packs-bedrock/*.mcpack')) | map('basename') | list
   notify: redemarrer proxy
 
 - name: Contenu — mappings Geyser (items Java → vrais items Bedrock)

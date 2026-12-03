@@ -12,7 +12,7 @@ sont dans le [README](README.md).
 - [ ] Le **mot de passe root** de ton Proxmox (192.168.2.133).
 - [ ] Un **jeton Cloudflare** : My Profile → API Tokens → Create Token → modèle
       *Edit zone DNS*, limité à la zone `mekhorizon.org`.
-- [ ] Un **compte Tailscale** (gratuit, https://tailscale.com) pour administrer le serveur de partout.
+- [ ] Un compte sur **ton NetBird** (https://netbird.mekhorizon.org) pour administrer le serveur de partout.
 - [ ] Un **compte Microsoft dédié** au serveur (pas le tien), pour la méthode « Amis » des consoles.
 
 ## Et les consoles ?
@@ -69,9 +69,9 @@ nano secrets.yml
 ```
 
 - `cloudflare_api_token` : le jeton Cloudflare ;
-- `tailscale_authkey` (facultatif) : sur https://login.tailscale.com/admin/settings/keys,
-  *Generate auth key*, sans cocher *Reusable* ni *Ephemeral*. Sans clé, tu connecteras
-  Tailscale à l'étape 5 avec un lien.
+- `netbird_setup_key` (facultatif) : sur https://netbird.mekhorizon.org, *Setup Keys* →
+  *Create Setup Key*, à usage unique, sans *Ephemeral Peers*. Sans clé, tu connecteras
+  NetBird à l'étape 5 avec un lien.
 
 ## 3. Lancer le déploiement
 
@@ -80,7 +80,7 @@ nano secrets.yml
 ```
 
 - Il demande le **mot de passe root de Proxmox une seule fois**, puis tout se fait par clé SSH.
-- Compte **10 à 20 minutes** : création de la VM, Tailscale, sécurité, Docker, téléchargement
+- Compte **10 à 20 minutes** : création de la VM, NetBird, sécurité, Docker, téléchargement
   de Paper, Velocity et Geyser.
 - À la fin, un **résumé** s'affiche : l'adresse MAC de la VM, les ports à ouvrir, l'état
   NetherNet et le code Xbox.
@@ -105,18 +105,22 @@ Vérifie que l'IP WAN affichée par le modem est la même que celle que donne
 `curl -4 ifconfig.me`. Si le modem affiche 100.64.x.x ou 10.x.x.x, ton FAI te met
 derrière un CGNAT et les redirections ne marcheront pas.
 
-## 5. Tailscale (accès à distance)
+## 5. NetBird (accès à distance)
 
-Tailscale est installé sur l'hôte Proxmox. Il ouvre le réseau de la maison à **tes** appareils,
-pas aux joueurs.
+NetBird est installé sur l'hôte Proxmox (192.168.2.133). Il ouvre le réseau de la maison à
+**tes** appareils, pas aux joueurs. Le serveur NetBird est le tien : https://netbird.mekhorizon.org
+(`netbird_url` dans `config.yml`). S'il restait Tailscale sur l'hôte, il est désinstallé une
+fois NetBird connecté.
 
-1. Sans clé dans `secrets.yml` : `./outils.sh tailscale`, puis ouvre le lien affiché et
-   connecte-toi à ton compte Tailscale.
-2. Une seule fois, sur https://login.tailscale.com/admin/machines, menu **…** de l'hôte Proxmox :
-   - **Edit route settings** → coche `192.168.2.0/24` ;
-   - **Disable key expiry** (sinon il faudrait le reconnecter tous les six mois).
-3. Installe Tailscale sur ton PC et ton téléphone (même compte). Sur un PC Linux, active les
-   routes : `sudo tailscale up --accept-routes` (Windows, macOS, iPhone et Android le font seuls).
+1. Sans clé dans `secrets.yml` : `./outils.sh netbird`, puis ouvre le lien affiché et
+   connecte-toi à ton NetBird.
+2. Une seule fois, sur https://netbird.mekhorizon.org → **Network Routes** → **Add Route** :
+   - réseau `192.168.2.0/24`, *routing peer* = l'hôte Proxmox ;
+   - groupes de distribution : tes appareils (ex. *All*), **Masquerade** activé ;
+   - vérifie qu'une **Access Control Policy** autorise tes appareils vers ce groupe (celle par
+     défaut, *All → All*, suffit).
+3. Installe NetBird sur ton PC et ton téléphone, avec l'adresse de gestion
+   `https://netbird.mekhorizon.org` (même compte). Les routes s'appliquent seules.
 
 De partout, tu as alors l'interface Proxmox (https://192.168.2.133:8006), `ssh mc`,
 `./outils.sh` et `./deploy.sh`, comme à la maison.
@@ -171,7 +175,7 @@ mets à `true` (puis `./deploy.sh --tags serveur`).
       onglet Amis → Rejoindre, sur Xbox, PlayStation et Switch. Teste aussi avec un
       **compte enfant** si des jeunes jouent sur console (voir le site).
 - [ ] **Un joueur de la maison** (même réseau que le serveur) se connecte aussi.
-- [ ] **Tailscale** : depuis le téléphone en 4G/5G (Wi-Fi coupé), ouvre https://192.168.2.133:8006.
+- [ ] **NetBird** : depuis le téléphone en 4G/5G (Wi-Fi coupé), ouvre https://192.168.2.133:8006.
 
 Quand les tests console passent, publie le guide joueurs (le site l'affiche déjà).
 
@@ -186,7 +190,7 @@ Quand les tests console passent, publie le guide joueurs (le site l'affiche déj
 | Instantané avant un tournage | `./outils.sh snapshot` |
 | Mettre à jour Paper, Geyser, plugins | `./outils.sh maj` |
 | Appliquer un changement de `config.yml` | `./deploy.sh --tags serveur` |
-| État de Tailscale | `./outils.sh tailscale` |
+| État de NetBird | `./outils.sh netbird` |
 | Shell sur la VM | `ssh mc` |
 | Panneau web : adresse et mots de passe | `./outils.sh panneau` |
 | Erreurs Skript / menus d'un serveur | `./outils.sh erreurs spawn` |

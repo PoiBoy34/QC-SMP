@@ -4,6 +4,49 @@
   "loader": "fabric",
   "mods": [
     {
+      "slug": "continuity",
+      "titre": "Continuity",
+      "projet": "1IjD5062",
+      "version": "3.0.1+26.3",
+      "version_id": "Jt2sCWTQ",
+      "name": "continuity-3.0.1+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/1IjD5062/versions/Jt2sCWTQ/continuity-3.0.1%2B26.3.jar",
+      "sha1": "63d51781b2c87e3b4b4ca98a133db8c98d3f2afb",
+      "size": 1002033,
+      "requiert": [
+        "P7dR8mSH"
+      ],
+      "auto": false
+    },
+    {
+      "slug": "entity-model-features",
+      "titre": "[EMF] Entity Model Features",
+      "projet": "4I1XuqiY",
+      "version": "3.3.15-fabric-26.3",
+      "version_id": "nFpkhGzf",
+      "name": "entity_model_features-3.3.15-26.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/nFpkhGzf/entity_model_features-3.3.15-26.3-fabric.jar",
+      "sha1": "119998973307a177bfcd78a1c64ec523e372bd07",
+      "size": 677760,
+      "requiert": [
+        "BVzZfTc1"
+      ],
+      "auto": false
+    },
+    {
+      "slug": "entitytexturefeatures",
+      "titre": "[ETF] Entity Texture Features",
+      "projet": "BVzZfTc1",
+      "version": "7.2.8-fabric-26.3",
+      "version_id": "tQx5oshc",
+      "name": "entity_texture_features-7.2.8-26.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/tQx5oshc/entity_texture_features-7.2.8-26.3-fabric.jar",
+      "sha1": "6768605286eb7f6719702dacf3390a838d20f141",
+      "size": 806738,
+      "requiert": [],
+      "auto": false
+    },
+    {
       "slug": "fabric-api",
       "titre": "Fabric API",
       "projet": "P7dR8mSH",
@@ -104,5 +147,19 @@
       "auto": false
     }
   ],
-  "resourcepacks": []
+  "resourcepacks": [
+    {
+      "slug": "default-style-christmas-pack",
+      "titre": "Default-Style Christmas Pack",
+      "projet": "GVW3MpmB",
+      "version": "26.3_v3.3",
+      "version_id": "XC3fqfHS",
+      "name": "ChristmasPack_26.3_v3.3.zip",
+      "url": "https://cdn.modrinth.com/data/GVW3MpmB/versions/XC3fqfHS/ChristmasPack_26.3_v3.3.zip",
+      "sha1": "c97758352caa5134e7aa73becc01107a02c4e32e",
+      "size": 9466409,
+      "requiert": [],
+      "auto": false
+    }
+  ]
 }

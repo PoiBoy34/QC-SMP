@@ -1,0 +1,198 @@
+---
+# NetBird sur l'hôte Proxmox : l'accès à distance de l'admin, jamais celui des joueurs.
+# L'hôte devient « routing peer » : de partout, tes appareils NetBird joignent l'interface
+# Proxmox, la VM (ssh mc, ./outils.sh) et le reste du réseau de la maison.
+# Directement sur l'hôte plutôt que dans un conteneur : rien à bricoler (pas de /dev/net/tun à
+# passer), et l'accès reste possible même quand une VM ou un conteneur est en panne.
+# Serveur NetBird auto-hébergé : netbird_url dans config.yml.
+
+- name: NetBird — réseau de la maison
+  ansible.builtin.shell: |
+    set -euo pipefail
+    reseau=$(ip -4 route show dev {{ vm_bridge }} proto kernel scope link | awk '{print $1; exit}')
+    printf '{"reseau":"%s"}\n' "$reseau"
+  args:
+    executable: /bin/bash
+  register: nb_detection
+  changed_when: false
+
+- name: NetBird — paramètres
+  ansible.builtin.set_fact:
+    nb_reseau: "{{ netbird_reseau | default((nb_detection.stdout | from_json).reseau, true) }}"
+
+- name: NetBird — vérifier les paramètres
+  ansible.builtin.assert:
+    that:
+      - nb_reseau | length > 0
+      - netbird_url is match('^https?://')
+    fail_msg: >-
+      Réseau détecté sur {{ vm_bridge }} : « {{ nb_reseau }} », netbird_url : « {{ netbird_url }} ».
+      Renseigne netbird_reseau (ex. "192.168.2.0/24") et netbird_url (ex. "https://netbird.exemple.org")
+      dans config.yml.
+    quiet: true
+
+- name: NetBird — clé du dépôt officiel
+  ansible.builtin.shell: |
+    set -euo pipefail
+    curl -fsSL https://pkgs.netbird.io/debian/public.key | gpg --dearmor --yes -o /usr/share/keyrings/netbird-archive-keyring.gpg
+    chmod 0644 /usr/share/keyrings/netbird-archive-keyring.gpg
+  args:
+    executable: /bin/bash
+    creates: /usr/share/keyrings/netbird-archive-keyring.gpg
+
+- name: NetBird — dépôt officiel
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/netbird.list
+    mode: "0644"
+    content: |
+      deb [signed-by=/usr/share/keyrings/netbird-archive-keyring.gpg] https://pkgs.netbird.io/debian stable main
+
+- name: NetBird — déjà installé ?
+  ansible.builtin.command: dpkg-query -W -f=${Status} netbird
+  register: nb_paquet
+  changed_when: false
+  failed_when: false
+
+- name: NetBird — installation
+  when: "'install ok installed' not in nb_paquet.stdout"
+  block:
+    # Seulement le dépôt NetBird : sans abonnement Proxmox, le dépôt « enterprise » fait
+    # échouer un « apt update » complet (erreur 401).
+    - name: NetBird — liste des paquets du dépôt NetBird  # noqa: command-instead-of-module (un seul dépôt)
+      ansible.builtin.command: >-
+        apt-get update
+        -o Dir::Etc::sourcelist=sources.list.d/netbird.list
+        -o Dir::Etc::sourceparts=-
+        -o APT::Get::List-Cleanup=0
+      changed_when: false
+
+    - name: NetBird — paquet
+      ansible.builtin.apt:
+        name: netbird
+        state: present
+
+# Le paquet n'installe pas le service : c'est « netbird service install » (comme l'installateur).
+- name: NetBird — service installé
+  ansible.builtin.command: netbird service install
+  args:
+    creates: /etc/systemd/system/netbird.service
+
+- name: NetBird — service démarré au boot
+  ansible.builtin.systemd:
+    name: netbird
+    enabled: true
+    state: started
+    daemon_reload: true
+
+# IPv4 seulement : activer le routage IPv6 couperait l'IPv6 automatique (SLAAC) de l'hôte.
+- name: NetBird — routage vers le réseau de la maison
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/99-netbird.conf
+    mode: "0644"
+    content: |
+      # mc-homelab : l'hôte relaie le réseau NetBird vers le réseau de la maison.
+      net.ipv4.ip_forward = 1
+  register: nb_sysctl
+
+- name: NetBird — appliquer le routage
+  ansible.builtin.command: sysctl -p /etc/sysctl.d/99-netbird.conf
+  when: nb_sysctl.changed
+  changed_when: true
+
+- name: NetBird — état de la connexion
+  ansible.builtin.command: netbird status --json
+  register: nb_etat
+  changed_when: false
+  failed_when: false
+
+- name: NetBird — connecté ?
+  ansible.builtin.set_fact:
+    nb_connecte: >-
+      {{ ((nb_etat.stdout if nb_etat.stdout.startswith('{') else '{}') | from_json).management.connected
+         | default(false) | bool }}
+
+# Clé passée par un fichier (jamais sur la ligne de commande, visible dans « ps »), effacé après.
+# --disable-dns : Proxmox gère lui-même /etc/resolv.conf.
+# --disable-client-routes : l'hôte ne prend jamais les routes des autres (sortie Internet, etc.) ;
+# il continue de router le réseau de la maison pour les autres.
+- name: NetBird — connexion avec la clé de secrets.yml
+  when:
+    - not (nb_connecte | bool)
+    - netbird_setup_key | length > 0
+  block:
+    - name: NetBird — clé temporaire
+      ansible.builtin.copy:
+        dest: /root/.netbird-setup-key
+        content: "{{ netbird_setup_key }}"
+        mode: "0600"
+      no_log: true
+
+    - name: NetBird — connexion
+      ansible.builtin.command: >-
+        netbird up --management-url {{ netbird_url }}
+        --setup-key-file /root/.netbird-setup-key
+        --disable-dns --disable-client-routes
+      register: nb_connexion
+      changed_when: true
+  always:
+    - name: NetBird — effacer la clé temporaire
+      ansible.builtin.file:
+        path: /root/.netbird-setup-key
+        state: absent
+
+- name: NetBird — état après connexion
+  ansible.builtin.command: netbird status --json
+  register: nb_etat2
+  changed_when: false
+  failed_when: false
+
+- name: NetBird — adresse de l'hôte
+  ansible.builtin.set_fact:
+    nb_ok: "{{ ((nb_etat2.stdout if nb_etat2.stdout.startswith('{') else '{}') | from_json).management.connected | default(false) | bool }}"
+    nb_ip: "{{ ((nb_etat2.stdout if nb_etat2.stdout.startswith('{') else '{}') | from_json).netbirdIp | default('?') }}"
+
+# --- Ménage : Tailscale n'est plus utilisé ----------------------------------------
+# Seulement une fois NetBird connecté, pour ne jamais rester sans accès à distance.
+- name: Tailscale — encore installé ?
+  ansible.builtin.command: dpkg-query -W -f=${Status} tailscale
+  register: ts_paquet
+  changed_when: false
+  failed_when: false
+
+- name: Tailscale — désinstallation (remplacé par NetBird)
+  when:
+    - nb_ok | bool
+    - "'install ok installed' in ts_paquet.stdout"
+  block:
+    - name: Tailscale — déconnexion
+      ansible.builtin.command: tailscale logout
+      changed_when: true
+      failed_when: false
+
+    - name: Tailscale — paquet retiré
+      ansible.builtin.apt:
+        name: tailscale
+        state: absent
+        purge: true
+
+- name: Tailscale — dépôt, clé et réglages retirés
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/apt/sources.list.d/tailscale.list
+    - /usr/share/keyrings/tailscale-archive-keyring.gpg
+    - /etc/sysctl.d/99-tailscale.conf
+  when: nb_ok | bool
+
+- name: NetBird — résumé
+  ansible.builtin.debug:
+    msg: >-
+      {% if nb_ok | bool %}
+      NetBird : hôte connecté à {{ netbird_url }} ({{ nb_ip }}). Une seule fois, dans le tableau de
+      bord NetBird : Network Routes → Add Route → réseau {{ nb_reseau }}, routing peer = cet hôte,
+      groupes de distribution = tes appareils (ex. All), Masquerade activé.
+      {% else %}
+      NetBird installé mais pas connecté : lance ./outils.sh netbird et ouvre le lien affiché
+      (ou mets une clé netbird_setup_key dans secrets.yml et relance ./deploy.sh --tags netbird).
+      {% endif %}

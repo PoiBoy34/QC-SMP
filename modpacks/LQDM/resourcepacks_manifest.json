@@ -2,6 +2,11 @@
   "version": "1.0.0",
   "files": [
     {
+      "name": "ChristmasPack_26.3_v3.3.zip",
+      "url": "https://cdn.modrinth.com/data/GVW3MpmB/versions/XC3fqfHS/ChristmasPack_26.3_v3.3.zip",
+      "sha1": "c97758352caa5134e7aa73becc01107a02c4e32e"
+    },
+    {
       "name": "LQDM-Contenu.zip",
       "url": "https://raw.githubusercontent.com/PoiBoy34/QC-SMP/main/modpacks/LQDM/resourcepacks/LQDM-Contenu.zip",
       "sha1": "2872ffdc416390576c1b1f5721173a8a743797d9"

@@ -39,13 +39,14 @@ domaine: "mc.qcsmp.mekhorizon.org"   # adresse du jeu : la même que dans catalo
 # Sans jeton Cloudflare dans secrets.yml, crée toi-même l'enregistrement A (DNS only) vers ton IP.
 email_letsencrypt: ""        # pour les avis d'expiration (optionnel)
 
-# --- Tailscale : accès à distance pour l'admin ---------------------------
-# Installe Tailscale sur l'hôte Proxmox, qui ouvre le réseau de la maison à TES appareils
-# Tailscale, de partout : interface Proxmox, « ssh mc », ./outils.sh, ./deploy.sh.
-# Les joueurs ne passent jamais par là. Clé dans secrets.yml (tailscale_authkey), ou
-# sans clé : ./outils.sh tailscale après le déploiement.
-tailscale: true
-# tailscale_routes: "192.168.2.0/24"   # réseau annoncé, détecté sur l'hôte : décommente pour forcer
+# --- NetBird : accès à distance pour l'admin -----------------------------
+# Installe NetBird sur l'hôte Proxmox, qui ouvre le réseau de la maison à TES appareils
+# NetBird, de partout : interface Proxmox, « ssh mc », ./outils.sh, ./deploy.sh.
+# Les joueurs ne passent jamais par là. Clé dans secrets.yml (netbird_setup_key), ou
+# sans clé : ./outils.sh netbird après le déploiement. Remplace Tailscale (désinstallé).
+netbird: true
+netbird_url: "https://netbird.mekhorizon.org"   # ton serveur NetBird auto-hébergé
+# netbird_reseau: "192.168.2.0/24"   # réseau de la maison, détecté sur l'hôte : décommente pour forcer
 
 # --- Minecraft ----------------------------------------------------------
 nom_projet: "Les Québécois De Minecraft"
@@ -70,7 +71,7 @@ xbox_retirer_amis_inactifs: false
 # Les messages du jeu (Java et consoles) arrivent dans le salon, et ceux du salon s'affichent
 # en jeu. Jeton du bot dans secrets.yml (discord_token). Vide = pas de pont.
 # ID du salon : Discord → Paramètres → Avancés → Mode développeur, puis clic droit sur le salon.
-discord_salon: ""
+discord_salon: "1567288115867947189"
 
 # --- Panneau de contrôle web ---------------------------------------------
 # https://<domaine>:<panneau_port> (ex. https://mc.qcsmp.mekhorizon.org:8443) : serveurs,
@@ -88,7 +89,7 @@ panneau_comptes: ["PoiBoy34", "CampFire012"]
 liste_blanche: false
 
 # Pseudos Java qui seront op (et ajoutés à la liste blanche). Ex. ["JosephMC"]
-admins_java: []
+admins_java: [PoiBoy34]
 
 # Le lobby (serveur spawn, monde plat) : largeur de sa bordure, en blocs, centrée sur 0,0.
 # Les joueurs y sont en aventure ; pour construire : ./outils.sh cmd spawn "gamemode creative TonPseudo"

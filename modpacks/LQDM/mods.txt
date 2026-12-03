@@ -19,5 +19,11 @@ iris
 # Confort
 modmenu
 
+# Rendu (purement visuel) : modèles et textures d'entités, textures connectées.
+# Le pack de Noël s'en sert (bonhommes en pain d'épices, guirlandes) ; sans eux, il marche quand même.
+entity-model-features?
+entitytexturefeatures?
+continuity?
+
 # Tournage (replay pour les créateurs)
 flashback?
