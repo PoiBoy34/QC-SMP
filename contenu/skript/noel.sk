@@ -1,0 +1,25 @@
+# Noël (SMP seulement) : habille les Wichtel du plugin Christmas Season.
+# Le plugin en fait de simples bébés zombies renommés ; avec un bonnet rouge et une tunique
+# verte, ils ressemblent à des lutins pour tout le monde : Java avec ou sans launcher, et
+# Bedrock (Geyser montre l'armure teinte).
+# Les pièces portent un nom pour être retirées du butin quand le Wichtel meurt.
+
+on spawn of zombie:
+	wait 1 tick
+	event-entity is alive
+	scoreboard tags of event-entity contain "XMAS_WICHTEL"
+	set {_bonnet} to leather helmet named "§cBonnet de Wichtel"
+	dye {_bonnet} red
+	set {_tunique} to leather chestplate named "§2Tunique de Wichtel"
+	dye {_tunique} green
+	set {_bottes} to leather boots named "§cBottes de Wichtel"
+	dye {_bottes} red
+	set helmet of event-entity to {_bonnet}
+	set chestplate of event-entity to {_tunique}
+	set boots of event-entity to {_bottes}
+
+on death of zombie:
+	scoreboard tags of victim contain "XMAS_WICHTEL"
+	loop drops:
+		name of loop-item is "§cBonnet de Wichtel" or "§2Tunique de Wichtel" or "§cBottes de Wichtel"
+		remove loop-item from drops

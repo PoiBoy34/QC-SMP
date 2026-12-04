@@ -237,6 +237,20 @@
           min: 300
           max: 2800
 
+# Christmas Season écrit sa config à son premier démarrage : on n'y change que le calendrier,
+# pour que l'événement (neige, biomes, mobs) s'arrête tout seul après le 6 janvier.
+- name: Christmas Season (SMP) — config présente ?
+  ansible.builtin.stat:
+    path: "{{ base }}/serveurs/smp/plugins/christmas-season/config.yml"
+  register: xmas_config
+
+- name: Christmas Season (SMP) — calendrier activé (1er décembre → 6 janvier)
+  ansible.builtin.replace:
+    path: "{{ base }}/serveurs/smp/plugins/christmas-season/config.yml"
+    regexp: '^(schedule:\n  enabled:) false'
+    replace: '\1 true'
+  when: xmas_config.stat.exists
+
 # --- Contenu du dépôt : menus, commandes et items (dossier contenu/) ------------
 - name: Contenu — datapack des menus (bouton du menu Échap, /menu)
   ansible.builtin.copy:
@@ -255,7 +269,8 @@
     scripts_lqdm: >-
       {{ scripts_lqdm | default([])
          + [[item.nom, 'tous.sk'], [item.nom, 'spawn.sk' if item.type == 'spawn' else 'pas-spawn.sk']]
-         + ([[item.nom, 'pas-smp.sk']] if item.type != 'smp' else []) }}
+         + ([[item.nom, 'pas-smp.sk']] if item.type != 'smp' else [])
+         + ([[item.nom, 'noel.sk']] if item.type == 'smp' else []) }}
   loop: "{{ serveurs_paper }}"
   loop_control:
     label: "{{ item.nom }}"

@@ -7,3 +7,7 @@
 # Noël (saison) : retire la ligne en janvier, puis ./publish.sh.
 # Le pack Bedrock équivalent est dans contenu/packs-bedrock/.
 default-style-christmas-pack?
+
+# Noël aussi (à retirer en janvier) : bonnets et décorations sur presque tous les mobs, dont
+# les elfes (allays) de Christmas Season. Demande EMF et ETF (mods.txt).
+a-very-minecraft-christmas?

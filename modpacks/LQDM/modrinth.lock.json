@@ -149,6 +149,19 @@
   ],
   "resourcepacks": [
     {
+      "slug": "a-very-minecraft-christmas",
+      "titre": "A Very Minecraft Christmas",
+      "projet": "BXBRe04Q",
+      "version": "1.4.0",
+      "version_id": "u2mSAkug",
+      "name": "A Very Minecraft Christmas 1.4.0 - 26.3.zip",
+      "url": "https://cdn.modrinth.com/data/BXBRe04Q/versions/u2mSAkug/A%20Very%20Minecraft%20Christmas%201.4.0%20-%2026.3.zip",
+      "sha1": "cb37f441688e5d9e275f1c5e56335b05f849ac31",
+      "size": 955106,
+      "requiert": [],
+      "auto": false
+    },
+    {
       "slug": "default-style-christmas-pack",
       "titre": "Default-Style Christmas Pack",
       "projet": "GVW3MpmB",
