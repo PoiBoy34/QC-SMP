@@ -5,6 +5,12 @@
     "colonnes": 2,
     "boutons": [
       {
+        "texte": "Noël",
+        "icone": "spruce_sapling",
+        "menu": "noel",
+        "info": "L'événement des fêtes, jusqu'au 6 janvier"
+      },
+      {
         "texte": "Spawn",
         "icone": "nether_star",
         "commande": "spawn",
@@ -52,6 +58,38 @@
         "texte": "Site du serveur",
         "icone": "map",
         "lien": "https://qcsmp.mekhorizon.org"
+      }
+    ]
+  },
+  "noel": {
+    "titre": "Noël sur LQDM",
+    "texte": [
+      "Jusqu'au 6 janvier, le SMP est sous la neige !",
+      "Cherche les cadeaux qui apparaissent (leur position est annoncée dans le chat),",
+      "méfie-toi des Wichtel qui volent tes objets, et suis les elfes : ils soignent et donnent des friandises."
+    ],
+    "boutons": [
+      {
+        "texte": "Calendrier de l'Avent",
+        "icone": "chest",
+        "commande": "advent",
+        "info": "Une surprise par jour, du 1er au 24 décembre"
+      },
+      {
+        "texte": "Aller au SMP",
+        "icone": "iron_pickaxe",
+        "commande": "smp"
+      },
+      {
+        "texte": "Ne plus voir les lutins",
+        "icone": "barrier",
+        "suggerer": "xmasoptout ",
+        "info": "wichtel, elves, snowmen ou all"
+      },
+      {
+        "texte": "Les items de Noël",
+        "icone": "cake",
+        "lien": "https://qcsmp.mekhorizon.org/wiki/items/"
       }
     ]
   },

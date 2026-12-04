@@ -20,6 +20,7 @@ commandes : un clic et c'est parti.
 
 | Bouton | Ce qu'il fait |
 |---|---|
+| Noël | L'événement des fêtes (jusqu'au 6 janvier) : calendrier de l'Avent, lutins, cadeaux. Aussi `/noel` |
 | Spawn | Te ramène au spawn |
 | Survie (SMP) | T'emmène sur le serveur de survie |
 | Mini-jeux | La liste des mini-jeux |

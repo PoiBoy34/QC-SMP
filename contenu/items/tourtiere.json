@@ -1,0 +1,6 @@
+{
+  "nom": "Tourtière",
+  "description": ["Le classique du réveillon.", "Avec du ketchup aux fruits, c'est encore mieux."],
+  "nourriture": { "faim": 10, "saturation": 14 },
+  "pile_max": 16
+}

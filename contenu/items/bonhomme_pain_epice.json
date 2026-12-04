@@ -1,0 +1,6 @@
+{
+  "nom": "Bonhomme en pain d'épice",
+  "description": ["Attrape-moi si tu peux !"],
+  "nourriture": { "faim": 4, "saturation": 4.8 },
+  "pile_max": 64
+}

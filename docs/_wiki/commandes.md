@@ -17,6 +17,7 @@ Le plus simple reste le [menu LQDM](/wiki/menu-lqdm/).
 | `/smp` (ou `/survie`) | Va sur le serveur de survie |
 | `/games` (ou `/jeux`) | Le menu des mini-jeux |
 | `/rules` (ou `/regles`) | Les règles |
+| `/noel` | Le menu de l'événement de Noël (jusqu'au 6 janvier) |
 
 ## Sur la survie
 
@@ -31,5 +32,7 @@ Le plus simple reste le [menu LQDM](/wiki/menu-lqdm/).
 | `/tpahere <pseudo>` | Demande à un joueur de venir chez toi |
 | `/tpaccept` / `/tpdeny` | Accepte ou refuse une demande |
 | `/back` | Retour là où tu étais avant ta dernière téléportation |
+| `/advent` | Noël : ouvre la case du jour du calendrier de l'Avent (1er au 24 décembre) |
+| `/xmasoptout` | Noël : ne plus voir les Wichtel, elfes ou bonshommes de neige |
 
 Tapées ailleurs que sur la survie, ces commandes t'y emmènent : refais-la une fois arrivé.

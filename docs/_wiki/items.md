@@ -11,8 +11,14 @@ sur Bedrock, ce sont de vrais objets du jeu.
 |---|---|
 | **Poutine** | Frites, fromage en grains et sauce brune : rend 8 points de faim (4 cuisses). Pile de 16. |
 | **Bâton magique** | Réservé aux événements du serveur. |
+| **Canne en bonbon** | Rend 2 points de faim, se mange même sans faim. Laissée par les Wichtel pendant Noël. Pile de 64. |
+| **Chocolat chaud** | Se boit : rend 6 points de faim. Pile de 16. |
+| **Bonhomme en pain d'épice** | Rend 4 points de faim. Pile de 64. |
+| **Tourtière** | Le classique du réveillon : rend 10 points de faim (la barre à moitié). Pile de 16. |
+| **Boule de Noël** | Décoration brillante, souvenir du calendrier de l'Avent du 24 décembre. |
 
-Ces items sont donnés par l'équipe, par exemple pendant les événements. D'autres arriveront !
+Ces items sont donnés par l'équipe et pendant les événements. Les items de Noël viennent du
+[calendrier de l'Avent](/nouvelles/) (`/advent` sur la survie) et des Wichtel. D'autres arriveront !
 
 ## Je vois un cube violet et noir à la place de l'item
 

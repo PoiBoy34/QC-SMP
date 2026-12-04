@@ -129,6 +129,7 @@ marchera que pour les admins.
 | `spawn.sk` | le spawn (`/spawn` local, boussole du menu dans la barre) |
 | `pas-spawn.sk` | tous sauf le spawn (`/spawn` renvoie au spawn) |
 | `pas-smp.sk` | tous sauf le SMP (les commandes de survie emmènent sur le SMP) |
+| `noel.sk` | le SMP, pendant Noël : Wichtel habillés, cannes en bonbon, `/noelcadeau`, message d'accueil |
 
 Un nouveau fichier `.sk` ici doit aussi être ajouté dans `serveur/tasks/minecraft.yml`
 (tâche « scripts à installer selon le serveur »), pour choisir sur quels serveurs il va.

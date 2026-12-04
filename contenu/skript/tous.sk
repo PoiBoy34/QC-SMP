@@ -21,6 +21,12 @@ command /games:
 	trigger:
 		execute console command "dialog show %player's name% lqdm:jeux"
 
+command /noel:
+	aliases: christmas
+	description: L'événement de Noël
+	trigger:
+		execute console command "dialog show %player's name% lqdm:noel"
+
 command /smp:
 	aliases: survie
 	description: Aller sur le serveur de survie

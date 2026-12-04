@@ -1,8 +1,10 @@
-# Noël (SMP seulement) : habille les Wichtel du plugin Christmas Season.
-# Le plugin en fait de simples bébés zombies renommés ; avec un bonnet rouge et une tunique
-# verte, ils ressemblent à des lutins pour tout le monde : Java avec ou sans launcher, et
-# Bedrock (Geyser montre l'armure teinte).
-# Les pièces portent un nom pour être retirées du butin quand le Wichtel meurt.
+# Noël (SMP seulement), avec le plugin Christmas Season. À retirer après le 6 janvier
+# (serveur/tasks/minecraft.yml, tâche « scripts à installer selon le serveur »).
+#
+# - Les Wichtel (bébés zombies du plugin) portent bonnet, tunique et bottes : ils ressemblent
+#   à des lutins pour tout le monde, Java avec ou sans launcher et Bedrock (armure teinte).
+# - Un Wichtel tué par un joueur lui laisse souvent une canne en bonbon.
+# - /noelcadeau <joueur> (console) : un item de Noël au hasard, pour le calendrier de l'Avent.
 
 on spawn of zombie:
 	wait 1 tick
@@ -20,6 +22,28 @@ on spawn of zombie:
 
 on death of zombie:
 	scoreboard tags of victim contain "XMAS_WICHTEL"
+	# Les pièces portent un nom : on les retire du butin
 	loop drops:
 		name of loop-item is "§cBonnet de Wichtel" or "§2Tunique de Wichtel" or "§cBottes de Wichtel"
 		remove loop-item from drops
+	attacker is a player
+	chance of 60%:
+		donnerItemLQDM(attacker, "canne_bonbon", random integer between 1 and 3)
+		send "&a[Noël] &fLe Wichtel a laissé tomber des cannes en bonbon !" to attacker
+
+command /noelcadeau <player>:
+	permission: op
+	description: Donne un item de Noël au hasard (calendrier de l'Avent)
+	trigger:
+		set {_items::*} to "canne_bonbon", "chocolat_chaud", "bonhomme_pain_epice" and "tourtiere"
+		set {_id} to random element out of {_items::*}
+		if {_id} is "tourtiere":
+			donnerItemLQDM(arg-1, {_id}, 1)
+		else:
+			donnerItemLQDM(arg-1, {_id}, random integer between 2 and 4)
+
+on join:
+	wait 3 seconds
+	player is online
+	send title "&cJoyeux temps des fêtes !" with subtitle "&fCadeaux, lutins et neige jusqu'au 6 janvier" to player for 4 seconds
+	send "&a[Noël] &f/advent : ta surprise du jour. &7/noel : tout sur l'événement." to player

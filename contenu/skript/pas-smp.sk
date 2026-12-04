@@ -1,8 +1,8 @@
-# Tous les serveurs sauf le SMP : les commandes de survie (HuskHomes, sur le SMP)
+# Tous les serveurs sauf le SMP : les commandes de survie (HuskHomes et Christmas Season, sur le SMP)
 # emmènent le joueur sur le SMP au lieu de répondre « commande inconnue ».
 
 command /rtp [<text>]:
-	aliases: home, homes, sethome, delhome, tpa, tpahere, tpaccept, tpdeny, back
+	aliases: home, homes, sethome, delhome, tpa, tpahere, tpaccept, tpdeny, back, advent, xmasoptout
 	description: Commande du SMP
 	trigger:
 		send "&9[LQDM] &fÇa se passe sur le SMP : on t'y emmène ! Refais la commande une fois arrivé."

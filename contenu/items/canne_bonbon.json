@@ -1,0 +1,6 @@
+{
+  "nom": "Canne en bonbon",
+  "description": ["Menthe poivrée, rayée rouge et blanc.", "Se mange même sans faim."],
+  "nourriture": { "faim": 2, "saturation": 1.2, "toujours": true, "duree": 0.8 },
+  "pile_max": 64
+}

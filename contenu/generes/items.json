@@ -3,8 +3,28 @@
     "nom": "Bâton magique",
     "commande": "give <joueur> minecraft:stick[item_model=\"lqdm:baton_magique\",item_name=\"Bâton magique\",lore=[{text:\"Réservé aux événements du serveur.\",italic:false,color:\"gray\"}],enchantment_glint_override=true,max_stack_size=1] <quantite>"
   },
+  "bonhomme_pain_epice": {
+    "nom": "Bonhomme en pain d'épice",
+    "commande": "give <joueur> minecraft:paper[item_model=\"lqdm:bonhomme_pain_epice\",item_name=\"Bonhomme en pain d'épice\",lore=[{text:\"Attrape-moi si tu peux !\",italic:false,color:\"gray\"}],max_stack_size=64,food={nutrition:4,saturation:4.8f,can_always_eat:false},consumable={consume_seconds:1.6f,animation:\"eat\"}] <quantite>"
+  },
+  "boule_noel": {
+    "nom": "Boule de Noël",
+    "commande": "give <joueur> minecraft:paper[item_model=\"lqdm:boule_noel\",item_name=\"Boule de Noël\",lore=[{text:\"Souvenir de Noël 2026 sur LQDM.\",italic:false,color:\"gray\"}],enchantment_glint_override=true,max_stack_size=16] <quantite>"
+  },
+  "canne_bonbon": {
+    "nom": "Canne en bonbon",
+    "commande": "give <joueur> minecraft:paper[item_model=\"lqdm:canne_bonbon\",item_name=\"Canne en bonbon\",lore=[{text:\"Menthe poivrée, rayée rouge et blanc.\",italic:false,color:\"gray\"},{text:\"Se mange même sans faim.\",italic:false,color:\"gray\"}],max_stack_size=64,food={nutrition:2,saturation:1.2f,can_always_eat:true},consumable={consume_seconds:0.8f,animation:\"eat\"}] <quantite>"
+  },
+  "chocolat_chaud": {
+    "nom": "Chocolat chaud",
+    "commande": "give <joueur> minecraft:paper[item_model=\"lqdm:chocolat_chaud\",item_name=\"Chocolat chaud\",lore=[{text:\"Avec des guimauves, bien sûr.\",italic:false,color:\"gray\"},{text:\"Réchauffe après une tempête de neige.\",italic:false,color:\"gray\"}],max_stack_size=16,food={nutrition:6,saturation:7.2f,can_always_eat:false},consumable={consume_seconds:1.6f,animation:\"drink\"}] <quantite>"
+  },
   "poutine": {
     "nom": "Poutine",
     "commande": "give <joueur> minecraft:paper[item_model=\"lqdm:poutine\",item_name=\"Poutine\",lore=[{text:\"Frites, fromage en grains et sauce brune.\",italic:false,color:\"gray\"},{text:\"Le vrai repas du Québec.\",italic:false,color:\"gray\"}],max_stack_size=16,food={nutrition:8,saturation:12.8f,can_always_eat:false},consumable={consume_seconds:1.6f,animation:\"eat\"}] <quantite>"
+  },
+  "tourtiere": {
+    "nom": "Tourtière",
+    "commande": "give <joueur> minecraft:paper[item_model=\"lqdm:tourtiere\",item_name=\"Tourtière\",lore=[{text:\"Le classique du réveillon.\",italic:false,color:\"gray\"},{text:\"Avec du ketchup aux fruits, c'est encore mieux.\",italic:false,color:\"gray\"}],max_stack_size=16,food={nutrition:10,saturation:14f,can_always_eat:false},consumable={consume_seconds:1.6f,animation:\"eat\"}] <quantite>"
   }
 }

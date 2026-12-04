@@ -22,6 +22,94 @@
     "minecraft:paper": [
       {
         "type": "definition",
+        "bedrock_identifier": "lqdm:bonhomme_pain_epice",
+        "model": "lqdm:bonhomme_pain_epice",
+        "display_name": "Bonhomme en pain d'épice",
+        "bedrock_options": {
+          "icon": "lqdm_bonhomme_pain_epice",
+          "allow_offhand": true,
+          "display_handheld": false,
+          "creative_category": "items"
+        },
+        "components": {
+          "minecraft:max_stack_size": 64,
+          "minecraft:food": {
+            "nutrition": 4,
+            "saturation": 4.8,
+            "can_always_eat": false
+          },
+          "minecraft:consumable": {
+            "consume_seconds": 1.6,
+            "animation": "eat"
+          }
+        }
+      },
+      {
+        "type": "definition",
+        "bedrock_identifier": "lqdm:boule_noel",
+        "model": "lqdm:boule_noel",
+        "display_name": "Boule de Noël",
+        "bedrock_options": {
+          "icon": "lqdm_boule_noel",
+          "allow_offhand": true,
+          "display_handheld": false,
+          "creative_category": "items"
+        },
+        "components": {
+          "minecraft:max_stack_size": 16,
+          "minecraft:enchantment_glint_override": true
+        }
+      },
+      {
+        "type": "definition",
+        "bedrock_identifier": "lqdm:canne_bonbon",
+        "model": "lqdm:canne_bonbon",
+        "display_name": "Canne en bonbon",
+        "bedrock_options": {
+          "icon": "lqdm_canne_bonbon",
+          "allow_offhand": true,
+          "display_handheld": false,
+          "creative_category": "items"
+        },
+        "components": {
+          "minecraft:max_stack_size": 64,
+          "minecraft:food": {
+            "nutrition": 2,
+            "saturation": 1.2,
+            "can_always_eat": true
+          },
+          "minecraft:consumable": {
+            "consume_seconds": 0.8,
+            "animation": "eat"
+          }
+        }
+      },
+      {
+        "type": "definition",
+        "bedrock_identifier": "lqdm:chocolat_chaud",
+        "model": "lqdm:chocolat_chaud",
+        "display_name": "Chocolat chaud",
+        "bedrock_options": {
+          "icon": "lqdm_chocolat_chaud",
+          "allow_offhand": true,
+          "display_handheld": false,
+          "creative_category": "items"
+        },
+        "components": {
+          "minecraft:max_stack_size": 16,
+          "minecraft:food": {
+            "nutrition": 6,
+            "saturation": 7.2,
+            "can_always_eat": false
+          },
+          "minecraft:consumable": {
+            "consume_seconds": 1.6,
+            "animation": "drink"
+          }
+        }
+      },
+      {
+        "type": "definition",
         "bedrock_identifier": "lqdm:poutine",
         "model": "lqdm:poutine",
         "display_name": "Poutine",
@@ -36,6 +124,30 @@
           "minecraft:food": {
             "nutrition": 8,
             "saturation": 12.8,
+            "can_always_eat": false
+          },
+          "minecraft:consumable": {
+            "consume_seconds": 1.6,
+            "animation": "eat"
+          }
+        }
+      },
+      {
+        "type": "definition",
+        "bedrock_identifier": "lqdm:tourtiere",
+        "model": "lqdm:tourtiere",
+        "display_name": "Tourtière",
+        "bedrock_options": {
+          "icon": "lqdm_tourtiere",
+          "allow_offhand": true,
+          "display_handheld": false,
+          "creative_category": "items"
+        },
+        "components": {
+          "minecraft:max_stack_size": 16,
+          "minecraft:food": {
+            "nutrition": 10,
+            "saturation": 14.0,
             "can_always_eat": false
           },
           "minecraft:consumable": {

@@ -1,0 +1,6 @@
+{
+  "nom": "Chocolat chaud",
+  "description": ["Avec des guimauves, bien sûr.", "Réchauffe après une tempête de neige."],
+  "nourriture": { "faim": 6, "saturation": 7.2, "animation": "drink" },
+  "pile_max": 16
+}

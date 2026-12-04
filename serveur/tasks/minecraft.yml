@@ -237,19 +237,24 @@
           min: 300
           max: 2800
 
-# Christmas Season écrit sa config à son premier démarrage : on n'y change que le calendrier,
-# pour que l'événement (neige, biomes, mobs) s'arrête tout seul après le 6 janvier.
-- name: Christmas Season (SMP) — config présente ?
-  ansible.builtin.stat:
-    path: "{{ base }}/serveurs/smp/plugins/christmas-season/config.yml"
-  register: xmas_config
+# Christmas Season (neige, cadeaux, Wichtel et elfes) : sa config vient du dépôt.
+# Calendrier : l'événement s'arrête tout seul après le 6 janvier et remet les biomes d'origine.
+- name: Christmas Season (SMP) — dossier de config
+  ansible.builtin.file:
+    path: "{{ base }}/serveurs/smp/plugins/christmas-season"
+    state: directory
+    owner: "{{ uid_mc }}"
+    group: "{{ uid_mc }}"
+    mode: "0750"
 
-- name: Christmas Season (SMP) — calendrier activé (1er décembre → 6 janvier)
-  ansible.builtin.replace:
-    path: "{{ base }}/serveurs/smp/plugins/christmas-season/config.yml"
-    regexp: '^(schedule:\n  enabled:) false'
-    replace: '\1 true'
-  when: xmas_config.stat.exists
+- name: Christmas Season (SMP) — config (français, calendrier, calendrier de l'Avent)
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/fichiers/christmas-season/config.yml"
+    dest: "{{ base }}/serveurs/smp/plugins/christmas-season/config.yml"
+    owner: "{{ uid_mc }}"
+    group: "{{ uid_mc }}"
+    mode: "0640"
+  register: xmas_config
 
 # --- Contenu du dépôt : menus, commandes et items (dossier contenu/) ------------
 - name: Contenu — datapack des menus (bouton du menu Échap, /menu)
@@ -445,6 +450,12 @@
        | difference(contenu_datapack.results | selectattr('changed') | map(attribute='item.0.nom') | list) | unique }}
   changed_when: true
   failed_when: false      # au tout premier démarrage le serveur n'est pas encore prêt : il lira les scripts tout seul
+
+- name: Christmas Season (SMP) — recharger la config si elle a changé
+  ansible.builtin.command: docker exec mc-smp rcon-cli "xmas reload"
+  when: xmas_config.changed
+  changed_when: true
+  failed_when: false
 
 # --- Réglages qui n'existent qu'après le premier démarrage ----------------------
 - name: Attendre que Floodgate ait généré sa config et sa clé (1er démarrage = plusieurs minutes)
