@@ -82,6 +82,13 @@ panneau: true
 panneau_port: 8443
 panneau_comptes: ["PoiBoy34", "CampFire012"]
 
+# Versions crack. true : les joueurs sans compte Minecraft acheté peuvent entrer. Ils créent
+# un compte avec /register (mot de passe) dans une salle d'attente, puis /login à chaque fois.
+# Les pseudos des comptes achetés restent réservés à leur propriétaire (connexion Microsoft
+# exigée), et ces joueurs-là entrent sans mot de passe, avec leurs données habituelles.
+# false : seulement les comptes achetés et Bedrock (comme avant).
+crack: true
+
 # Liste blanche. true : seuls les joueurs ajoutés avec ./outils.sh whitelist entrent.
 # false : ouvert à tous ceux qui ont l'adresse (ou qui ajoutent le compte Xbox du serveur).
 # Les joueurs déjà ajoutés restent enregistrés : repasse à true quand tu veux, puis
@@ -91,9 +98,9 @@ liste_blanche: false
 # Pseudos Java qui seront op (et ajoutés à la liste blanche). Ex. ["JosephMC"]
 admins_java: [PoiBoy34]
 
-# Le lobby (serveur spawn, monde plat) : largeur de sa bordure, en blocs, centrée sur 0,0.
+# Le lobby (serveur spawn : une île dans l'océan, outils/ile.py) : largeur de sa bordure, en blocs, centrée sur 0,0.
 # Les joueurs y sont en aventure ; pour construire : ./outils.sh cmd spawn "gamemode creative TonPseudo"
-taille_lobby: 300
+taille_lobby: 120
 
 # Mémoire Java de chaque serveur
 ram_proxy: "1536M"

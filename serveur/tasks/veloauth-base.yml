@@ -1,0 +1,61 @@
+---
+# Base de données de VeloAuth dans la MariaDB du réseau (après son démarrage).
+# Le proxy est en réseau « host » : il joint MariaDB par 127.0.0.1:3306, donc vu de MariaDB
+# il vient de la passerelle Docker → utilisateur 'veloauth'@'%'.
+- name: VeloAuth — base et utilisateur MariaDB
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - -e
+      - "VA_MDP={{ secret.db_veloauth }}"
+      - mc-mariadb
+      - sh
+      - -c
+      - >-
+        mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -e
+        "CREATE DATABASE IF NOT EXISTS veloauth CHARACTER SET utf8mb4;
+        CREATE USER IF NOT EXISTS 'veloauth'@'%' IDENTIFIED BY '$VA_MDP';
+        ALTER USER 'veloauth'@'%' IDENTIFIED BY '$VA_MDP';
+        GRANT ALL PRIVILEGES ON veloauth.* TO 'veloauth'@'%';
+        SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='veloauth';"
+        --skip-column-names
+  register: veloauth_base
+  until: veloauth_base.rc == 0
+  retries: 12
+  delay: 5
+  changed_when: veloauth_base.stdout | trim == '0'   # base vide = première fois
+  no_log: true
+
+# Un joueur crack qui prend le pseudo d'un compte acheté est refusé par Velocity avec un message
+# anglais peu clair : on le remplace (anglais par défaut et français ; Velocity choisit selon la
+# langue du jeu). Les fichiers lang/ n'existent qu'après le premier démarrage du proxy.
+- name: Velocity — attendre ses fichiers de langue
+  ansible.builtin.wait_for:
+    path: "{{ base }}/proxy/lang/{{ item }}"
+    timeout: 300
+  loop: [messages.properties, messages_fr_FR.properties]
+
+- name: Velocity — message pour un pseudo premium pris par une version crack
+  ansible.builtin.lineinfile:
+    path: "{{ base }}/proxy/lang/{{ item }}"
+    regexp: '^velocity\.error\.online-mode-only='
+    line: "velocity.error.online-mode-only=Ce pseudo appartient à un compte Minecraft acheté : il lui est réservé. Avec une version crack, reconnecte-toi avec un pseudo à toi, qui n'existe pas encore. / This name belongs to a paid Minecraft account. On a cracked client, pick a name that does not exist yet."
+  loop: [messages.properties, messages_fr_FR.properties]
+  register: velocity_message
+  notify: redemarrer proxy
+
+# Au tout premier passage, le proxy a pu démarrer avant la base : on le relance une fois.
+- name: VeloAuth — relancer le proxy si la base vient d'être créée
+  ansible.builtin.command: docker compose restart proxy
+  args:
+    chdir: "{{ base }}"
+  when: veloauth_base.changed
+  changed_when: true
+
+- name: PicoLimbo — relancer si sa configuration a changé
+  ansible.builtin.command: docker compose restart limbo
+  args:
+    chdir: "{{ base }}"
+  when: limbo_config.changed | default(false)
+  changed_when: true

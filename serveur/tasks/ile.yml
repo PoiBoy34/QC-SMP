@@ -1,0 +1,116 @@
+---
+# Île du spawn : le monde plat d'origine est remplacé UNE fois par un monde vide (couches de
+# generateur_spawn), puis l'île est construite par la fonction lqdm:ile/construire
+# (datapack généré par outils/ile.py). L'ancien monde est gardé à côté (world-plat-avant-ile).
+#
+# Deux parties : « preparer » (avant le démarrage du réseau) et « construire » (serveur prêt).
+# Pour reconstruire l'île plus tard (après une modif d'outils/ile.py) :
+#   ./outils.sh cmd spawn "forceload add -48 -48 47 47"   (attendre 5 s)
+#   ./outils.sh cmd spawn "function lqdm:ile/construire"
+#   ./outils.sh cmd spawn "forceload remove all"
+
+- name: Île — déjà construite ?
+  ansible.builtin.stat:
+    path: "{{ base }}/serveurs/spawn/.ile-construite"
+  register: ile_faite
+  tags: [ile]
+
+- name: Île — préparer le nouveau monde (une seule fois)
+  when: ile_etape == 'preparer' and not ile_faite.stat.exists
+  block:
+    - name: Île — arrêter le spawn
+      ansible.builtin.command: docker compose stop spawn
+      args:
+        chdir: "{{ base }}"
+      changed_when: true
+      failed_when: false     # première installation : pas encore de conteneur
+
+    - name: Île — l'ancien monde plat existe ?
+      ansible.builtin.stat:
+        path: "{{ base }}/serveurs/spawn/world/level.dat"
+      register: ancien_monde
+
+    - name: Île — garder l'ancien monde plat à côté
+      ansible.builtin.command: mv {{ base }}/serveurs/spawn/world {{ base }}/serveurs/spawn/world-plat-avant-ile
+      args:
+        creates: "{{ base }}/serveurs/spawn/world-plat-avant-ile"
+      when: ancien_monde.stat.exists
+
+    - name: Île — dossier du nouveau monde
+      ansible.builtin.file:
+        path: "{{ base }}/serveurs/spawn/world/datapacks"
+        state: directory
+        owner: "{{ uid_mc }}"
+        group: "{{ uid_mc }}"
+        mode: "0750"
+
+    - name: Île — remettre le datapack des menus dans le nouveau monde
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ base }}/serveurs/spawn/world/datapacks/"
+        owner: "{{ uid_mc }}"
+        group: "{{ uid_mc }}"
+        mode: "0644"
+      loop: "{{ query('ansible.builtin.fileglob', playbook_dir ~ '/../contenu/generes/datapack/*.zip') }}"
+
+- name: Île — datapack de construction
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../contenu/generes/spawn/LQDM-Ile.zip"
+    dest: "{{ base }}/serveurs/spawn/world/datapacks/LQDM-Ile.zip"
+    owner: "{{ uid_mc }}"
+    group: "{{ uid_mc }}"
+    mode: "0644"
+  when: ile_etape == 'preparer'
+
+- name: Île — construire (une seule fois, serveur prêt)
+  when: ile_etape == 'construire' and not ile_faite.stat.exists
+  block:
+    - name: Île — charger la zone
+      ansible.builtin.command: docker exec mc-spawn rcon-cli "forceload add -48 -48 47 47"
+      changed_when: true
+
+    - name: Île — laisser charger les chunks
+      ansible.builtin.pause:
+        seconds: 10
+
+    - name: Île — construction
+      ansible.builtin.command: docker exec mc-spawn rcon-cli "function lqdm:ile/construire"
+      register: ile_construction
+      failed_when: "'Running function' not in ile_construction.stdout"
+      changed_when: true
+
+    - name: Île — libérer la zone, ramener les joueurs connectés au nouveau point d'apparition
+      ansible.builtin.shell: |
+        docker exec mc-spawn rcon-cli "forceload remove all"
+        docker exec mc-spawn rcon-cli "tp @a 0.5 104 0.5"
+        docker exec mc-spawn rcon-cli "save-all"
+      changed_when: true
+
+    - name: Île — marquer comme construite
+      ansible.builtin.file:
+        path: "{{ base }}/serveurs/spawn/.ile-construite"
+        state: touch
+        mode: "0644"
+
+# Protections WorldGuard (à chaque déploiement : idempotent). « passthrough deny » protège tout
+# le monde du spawn contre la construction ; les op gardent le droit de construire.
+# « use » et « interact » permis : panneaux cliquables, boutons, PNJ, scripts. Coffres, cadres,
+# véhicules et montures restent interdits.
+- name: Île — protections WorldGuard du spawn
+  ansible.builtin.shell: |
+    for f in "passthrough deny" "use allow" "chest-access deny" "interact allow" \
+             "item-frame-rotation deny" "pvp deny" "mob-spawning deny" "creeper-explosion deny" \
+             "tnt deny" "other-explosion deny" "fire-spread deny" "lava-fire deny" "lighter deny" \
+             "ice-melt deny" "ice-form deny" "snow-melt deny" "snow-fall deny" "leaf-decay deny" \
+             "vine-growth deny" "grass-growth deny" "mycelium-spread deny" "crop-growth deny" \
+             "fall-damage deny" "invincible allow" "item-drop deny" "exp-drops deny" \
+             "vehicle-place deny" "vehicle-destroy deny" "enderpearl deny" \
+             "chorus-fruit-teleport deny" "water-flow deny" "lava-flow deny" \
+             "entity-item-frame-destroy deny" "entity-painting-destroy deny" "ride deny" \
+             "potion-splash deny"; do
+      docker exec mc-spawn rcon-cli "rg flag -w world __global__ $f" >/dev/null || echo "échec : $f"
+    done
+  register: ile_wg
+  changed_when: false
+  failed_when: "'échec' in ile_wg.stdout"
+  when: ile_etape == 'construire'

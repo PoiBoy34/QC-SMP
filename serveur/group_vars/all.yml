@@ -6,6 +6,7 @@ netbird_setup_key: ""        # défini dans secrets.yml (facultatif)
 netbird: false
 netbird_url: ""
 liste_blanche: true
+crack: false                 # true : versions crack acceptées (VeloAuth + PicoLimbo), voir config.yml
 taille_lobby: 300
 xbox_retirer_amis_inactifs: false
 discord_token: ""            # défini dans secrets.yml (facultatif)
@@ -28,6 +29,7 @@ port_webrtc: 19133           # UDP = connexions NetherNet (WebRTC), consoles de 
 port_spawn: 25566
 port_smp: 25567
 port_premier_minijeu: 25570
+port_limbo: 25569           # PicoLimbo : salle d'attente où les joueurs crack se connectent (crack: true)
 
 url_geyser_velocity: https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/velocity
 url_floodgate_velocity: https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/velocity
@@ -45,6 +47,17 @@ url_pack_contenu: https://raw.githubusercontent.com/PoiBoy34/QC-SMP/main/modpack
 # Plugins Paper par type de serveur (Modrinth). Le « ? » rend le plugin optionnel :
 # s'il n'existe pas encore pour la version de Minecraft, le serveur démarre quand même.
 modrinth_par_type:
-  spawn: "luckperms?,fancynpcs?,fastasyncworldedit?,viaversion?"
+  spawn: "luckperms?,fancynpcs?,fastasyncworldedit?,worldguard?,viaversion?"   # worldguard : protections de l'île (tasks/ile.yml)
   smp: "luckperms?,coreprotect?,viaversion?,chunky?,huskhomes?,christmas-season?"   # chunky : pré-génération ; huskhomes : homes, /tpa, /rtp, /back ; christmas-season : événement de Noël (/xmas on|off)
   minijeu: "luckperms?,skbee?,viaversion?"
+
+# Versions crack (crack: true dans config.yml) : VeloAuth sur Velocity, figé et vérifié
+# (comptes premium connectés d'office, pseudos premium réservés, /register + /login pour les autres)
+url_veloauth: https://cdn.modrinth.com/data/awl91tjn/versions/zY6D9OFy/veloauth-1.6.3.jar
+sha512_veloauth: 56d83ef046cdfe1027ea9cf9140ded7c01a308c4117c78115a01d592d83477b3ecdd2be58137ebe820834e3527e7a6a9c4a465a339fd17fb5ef7c975e7b500dd
+image_picolimbo: ghcr.io/quozul/picolimbo:latest
+
+# Monde du spawn : vide (une couche d'air), l'île flottante est construite par outils/ile.py.
+# Biome enneigé : il neige dans le ciel du spawn (la neige ne s'accumule pas : WorldGuard).
+# Ne sert qu'à la création du monde (tasks/ile.yml).
+generateur_spawn: '{"layers":[{"block":"minecraft:air","height":1}],"biome":"minecraft:snowy_plains","lakes":false,"features":false,"structure_overrides":[]}'

@@ -71,12 +71,12 @@
   ansible.builtin.shell: umask 077 && openssl rand -hex 24 > {{ base }}/secrets/{{ item }}
   args:
     creates: "{{ base }}/secrets/{{ item }}"
-  loop: [forwarding, rcon, db_root, db_luckperms]
+  loop: [forwarding, rcon, db_root, db_luckperms, db_veloauth]
 
 - name: Lire les secrets
   ansible.builtin.slurp:
     src: "{{ base }}/secrets/{{ item }}"
-  loop: [forwarding, rcon, db_root, db_luckperms]
+  loop: [forwarding, rcon, db_root, db_luckperms, db_veloauth]
   register: secrets_lus
   no_log: true
 
@@ -420,6 +420,14 @@
     group: "{{ uid_mc }}"
     mode: "0644"
 
+# --- Versions crack et île du spawn (fichiers à poser avant le démarrage) --------
+- ansible.builtin.import_tasks: veloauth.yml
+
+- name: Île du spawn — préparation
+  ansible.builtin.include_tasks: ile.yml
+  vars:
+    ile_etape: preparer
+
 # --- Démarrage ------------------------------------------------------------------
 - name: Télécharger les images Docker
   ansible.builtin.command: docker compose pull --quiet
@@ -433,6 +441,10 @@
     chdir: "{{ base }}"
   register: compose_up
   changed_when: compose_up.stderr is search('Created|Recreated|Started')
+
+- name: Versions crack — base de VeloAuth
+  ansible.builtin.include_tasks: veloauth-base.yml
+  when: crack | bool
 
 # Les menus (dialogs) se chargent au démarrage du serveur ; les scripts, à chaud.
 - name: Contenu — redémarrer les serveurs dont les menus ont changé
@@ -588,6 +600,11 @@
     label: "{{ item.nom }}"
   register: datapack_final
   changed_when: false
+
+- name: Île du spawn — construction et protections
+  ansible.builtin.include_tasks: ile.yml
+  vars:
+    ile_etape: construire
 
 # Spawn et mini-jeux : aucun mob n'apparaît tout seul. /summon marche toujours (mini-jeux).
 # Les règles ont changé de nom en 1.21.11 (doMobSpawning → spawn_mobs…) : on envoie les deux,

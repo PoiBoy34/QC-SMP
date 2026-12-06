@@ -1,0 +1,86 @@
+# Généré par Ansible (mc-homelab) — modifier templates/limbo-server.toml.j2 puis relancer le déploiement.
+# PicoLimbo : salle d'attente des joueurs crack. VeloAuth (sur le proxy) leur demande
+# /register ou /login ici, puis les envoie au spawn. Les comptes premium et Bedrock n'y restent pas.
+bind = "0.0.0.0:25565"
+welcome_message = """<gold><bold>{{ nom_projet }}</bold></gold>
+<yellow>Ce serveur accepte les versions crack de Minecraft.</yellow>
+<white>Crée ton compte avec <aqua>/register motdepasse motdepasse</aqua>, puis <aqua>/login motdepasse</aqua> à chaque connexion.</white>
+<gray>Ton pseudo ne doit appartenir à aucun compte Minecraft acheté : ces pseudos sont réservés à leur propriétaire.</gray>"""
+action_bar = "<yellow>/register motdepasse motdepasse</yellow> <gray>ou</gray> <yellow>/login motdepasse</yellow>"
+default_game_mode = "spectator"
+hardcore = false
+fetch_player_skins = false
+reduced_debug_info = true
+accept_transfers = false
+
+[connection]
+keep_alive_interval_seconds = 15
+allow_unsupported_versions = false
+
+[fly]
+allow_flight = false
+flying = false
+flying_speed = 0.05
+
+[forwarding]
+# Même secret que les serveurs Paper : seul le proxy peut y envoyer des joueurs
+method = "MODERN"
+secret = "{{ secret.forwarding }}"
+
+[floodgate]
+enabled = false
+
+[world]
+spawn_position = [0.0, 100.0, 0.0]
+spawn_rotation = [0.0, 0.0]
+dimension = "end"
+time = "midnight"
+
+[world.experimental]
+view_distance = 2
+schematic_file = ""
+lock_time = true
+
+[world.boundaries]
+enabled = true
+min_y = -64
+teleport_message = ""
+
+[server_list]
+reply_to_status = false
+max_players = 50
+message_of_the_day = "{{ nom_projet }}"
+show_online_player_count = false
+server_icon = ""
+
+[compression]
+threshold = -1
+level = 6
+
+[tab_list]
+enabled = true
+header = "<gold><bold>{{ nom_projet }}</bold></gold>"
+footer = "<yellow>Connecte-toi pour rejoindre le spawn</yellow>"
+player_listed = false
+
+[boss_bar]
+enabled = true
+title = "<yellow>Pseudo pas encore protégé ? /register motdepasse motdepasse</yellow>"
+health = 1.0
+color = "yellow"
+division = 0
+
+[title]
+enabled = true
+title = "<gold><bold>Bienvenue !</bold></gold>"
+subtitle = "<white>Version crack : crée ton compte (voir le tchat)</white>"
+fade_in = 10
+stay = 100
+fade_out = 20
+
+[commands]
+# Pas de commandes du limbo : seules /register et /login (VeloAuth) comptent ici
+spawn = ""
+fly = ""
+fly_speed = ""
+transfer = ""

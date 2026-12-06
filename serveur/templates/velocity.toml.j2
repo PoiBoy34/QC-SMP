@@ -4,8 +4,15 @@ config-version = "2.7"
 bind = "0.0.0.0:{{ port_java }}"
 motd = "<#3f9ae0>{{ nom_projet }}"
 show-max-players = 50
+{% if crack | bool %}
+# Versions crack acceptées : VeloAuth exige quand même la connexion Microsoft pour tout pseudo
+# qui appartient à un compte acheté (pseudos premium réservés) ; les autres font /register + /login.
+online-mode = false
+force-key-authentication = false
+{% else %}
 online-mode = true
 force-key-authentication = true
+{% endif %}
 prevent-client-proxy-connections = false
 # Les serveurs Paper n'acceptent que les joueurs signés avec ce secret
 player-info-forwarding-mode = "modern"
@@ -19,6 +26,10 @@ enable-player-address-logging = true
 {% for s in serveurs_paper %}
 {{ s.nom }} = "127.0.0.1:{{ s.port }}"
 {% endfor %}
+{% if crack | bool %}
+# Salle d'attente de VeloAuth (jamais dans « try »)
+limbo = "127.0.0.1:{{ port_limbo }}"
+{% endif %}
 # Tout le monde arrive au spawn
 try = ["spawn"]
 

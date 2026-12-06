@@ -1,0 +1,79 @@
+---
+# Versions crack (crack: true dans config.yml) : VeloAuth sur Velocity + PicoLimbo.
+#   - compte Minecraft acheté → connecté d'office, avec son UUID Mojang (données intactes) ;
+#     son pseudo est réservé : une version crack qui le prend est refusée ;
+#   - Bedrock (Floodgate) → rien ne change ;
+#   - version crack → salle d'attente (PicoLimbo), /register puis /login, puis le spawn.
+# Importé par minecraft.yml AVANT le démarrage du réseau (fichiers) ; la base est créée
+# par veloauth-base.yml, après le démarrage de MariaDB.
+
+- name: VeloAuth — plugin (version figée, empreinte vérifiée)
+  ansible.builtin.get_url:
+    url: "{{ url_veloauth }}"
+    dest: "{{ base }}/proxy/plugins/VeloAuth.jar"
+    checksum: "sha512:{{ sha512_veloauth }}"
+    owner: "{{ uid_mc }}"
+    group: "{{ uid_mc }}"
+    mode: "0644"
+  when: crack | bool
+  notify: redemarrer proxy
+
+- name: VeloAuth — retirer le plugin (crack désactivé)
+  ansible.builtin.file:
+    path: "{{ base }}/proxy/plugins/VeloAuth.jar"
+    state: absent
+  when: not crack | bool
+  notify: redemarrer proxy
+
+- name: VeloAuth — dossiers
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ uid_mc }}"
+    group: "{{ uid_mc }}"
+    mode: "0750"
+  loop:
+    - "{{ base }}/proxy/plugins/veloauth"
+    - "{{ base }}/proxy/plugins/veloauth/lang"
+  when: crack | bool
+
+- name: VeloAuth — configuration
+  ansible.builtin.template:
+    src: veloauth-config.yml.j2
+    dest: "{{ base }}/proxy/plugins/veloauth/config.yml"
+    owner: "{{ uid_mc }}"
+    group: "{{ uid_mc }}"
+    mode: "0600"
+  when: crack | bool
+  no_log: true
+  notify: redemarrer proxy
+
+- name: VeloAuth — messages en français du serveur (langue « qc »)
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/fichiers/veloauth/messages_qc.properties"
+    dest: "{{ base }}/proxy/plugins/veloauth/lang/messages_qc.properties"
+    owner: "{{ uid_mc }}"
+    group: "{{ uid_mc }}"
+    mode: "0644"
+  when: crack | bool
+  notify: redemarrer proxy
+
+- name: PicoLimbo — dossier
+  ansible.builtin.file:
+    path: "{{ base }}/limbo"
+    state: directory
+    mode: "0755"
+  when: crack | bool
+
+# PicoLimbo tourne en « nonroot » (uid 65532) : il doit pouvoir lire sa config (qui contient
+# le secret de transfert), personne d'autre.
+- name: PicoLimbo — configuration
+  ansible.builtin.template:
+    src: limbo-server.toml.j2
+    dest: "{{ base }}/limbo/server.toml"
+    owner: "65532"
+    group: "65532"
+    mode: "0400"
+  when: crack | bool
+  no_log: true
+  register: limbo_config

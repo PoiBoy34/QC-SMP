@@ -195,6 +195,83 @@ ton serveur NetBird auto-hébergé (`netbird_url`, https://netbird.mekhorizon.or
   VM, qui accepte SSH depuis le réseau local et l'hôte, n'a rien à changer.
 - Tailscale, utilisé avant, est désinstallé de l'hôte une fois NetBird connecté.
 
+## Versions crack (`crack: true`)
+
+Le serveur accepte les joueurs sans compte Minecraft acheté, sans qu'ils puissent voler le pseudo
+de quelqu'un. Le proxy passe en `online-mode = false`, et c'est le plugin
+[VeloAuth](https://modrinth.com/plugin/veloauth) (Velocity, licence MIT, version figée et vérifiée
+par SHA-512) qui décide qui doit se connecter comment :
+
+```
+                       ┌─ compte acheté ── connexion Microsoft exigée ─► spawn (UUID Mojang, données intactes)
+joueur ─► Velocity ────┤─ Bedrock (Floodgate) ───────────────────────► spawn (comme avant)
+          + VeloAuth   └─ version crack ─► salle d'attente (PicoLimbo) ─ /register, /login ─► spawn
+```
+
+- **Pseudos réservés** : un pseudo qui appartient à un compte acheté exige la connexion
+  Microsoft. Une version crack qui le prend est refusée, avec un message qui lui dit de choisir un
+  pseudo qui n'existe pas (message de Velocity, remplacé par `tasks/veloauth-base.yml`).
+- **Pseudos crack** : protégés par leur mot de passe (BCrypt). Les variantes de majuscules
+  (`poiboy34` contre `PoiBoy34`) sont bloquées. 5 mauvais mots de passe = blocage temporaire.
+  3 comptes au plus par adresse IP.
+- **Salle d'attente** : [PicoLimbo](https://github.com/Quozul/PicoLimbo) (conteneur `mc-limbo`,
+  127.0.0.1 seulement). Le joueur y voit un titre, une barre et un message qui expliquent :
+  « Ce serveur accepte les versions crack… /register motdepasse motdepasse ». 3 minutes pour se
+  connecter, sinon il est expulsé.
+- **Messages** : `fichiers/veloauth/messages_qc.properties` (français adapté au serveur).
+- **Comptes** : base `veloauth` dans MariaDB, sauvegardée chaque nuit avec LuckPerms.
+- **Commandes** : joueurs `/register`, `/login`, `/changepassword`, `/2fa setup` (facultatif) ;
+  admin, dans la console du proxy : `vauth unregister Pseudo` (oubli de mot de passe), `vauth conflicts`,
+  `vauth stats`.
+- **Panneau** : les joueurs crack apparaissent en « Java crack ».
+- **Revenir en arrière** : `crack: false` dans `config.yml`, puis `./deploy.sh --tags serveur`.
+
+Testé le 5 déc. 2026 (banc local, bots) : inscription → spawn, retour avec `/login`, mauvais mot de
+passe, blocage après 5 essais, `PoiBoy34` et `Notch` en version crack refusés, `elfedunord26`
+refusé quand `ElfeDuNord26` existe.
+
+> Attention : les clients crack enfreignent les conditions de Mojang. Avec `liste_blanche: false`,
+> n'importe qui peut entrer : garder un œil sur le serveur (bots).
+
+## Île du spawn
+
+Le spawn n'est plus un monde plat : c'est une **île enneigée qui flotte dans le ciel** (monde vide,
+il y neige), avec un dessous de roche en pointe et quatre îlots flottants autour. Dessus :
+
+- une place en pierre avec lampadaires et bancs, et le mot de bienvenue ;
+- un grand sapin de Noël décoré (étoile, boules, lumières) et ses cadeaux ;
+- des cannes en sucre d'orge le long du chemin, des petits sapins enneigés ;
+- **le Québec** : un grand drapeau fleurdelisé avec « Je me souviens », une cabane à sucre
+  (évaporateur, chaudières, cheminée qui fume), un bonhomme de neige avec sa tuque rouge ;
+- un belvédère au sud, au bord du vide ;
+- **le point d'apparition** : la rosace au centre de la place (quatre lumières au sol) ; on y
+  arrive tourné vers le sapin ;
+- **un babillard** à l'ouest de la place : des panneaux cliquables (Survie, Mini-jeux, Règles,
+  Menu, Noël, Spawn). Pour en ajouter, voir `PANNEAUX` dans `outils/ile.py` : chaque panneau
+  lance une commande (souvent une commande Skript de `contenu/skript/tous.sk`).
+
+Aperçu (vu du dessus, puis du sud) : `apercu-ile-spawn.png`.
+
+- **Construction** : `outils/ile.py` génère le datapack `contenu/generes/spawn/LQDM-Ile.zip`
+  (une fonction `lqdm:ile/construire`, environ 14 500 commandes, toujours la même île).
+- **Premier déploiement** (`tasks/ile.yml`) : l'ancien monde plat est gardé dans
+  `serveurs/spawn/world-plat-avant-ile`, un monde vide est créé (`generateur_spawn`), puis l'île
+  est construite. Le fichier `.ile-construite` évite de recommencer.
+- **Barrières invisibles** sur tout le bord de l'île et du belvédère (4 blocs de haut). En
+  secours, qui tomberait sous y = 70 est ramené au spawn (`contenu/skript/spawn.sk`).
+- **Faim** : le spawn est en difficulté paisible, donc la barre reste pleine. On ne peut pas la
+  cacher sans pack de textures.
+- **Protections** (mode aventure + WorldGuard, à chaque déploiement) : personne ne casse ni ne
+  pose de bloc, pas de coffres, cadres ni véhicules, pas de PvP, de dégâts ni de mobs ; la neige
+  ne fond pas. Les joueurs **peuvent interagir** : panneaux cliquables, boutons, portes, PNJ
+  (FancyNpcs), scripts. Les op peuvent construire.
+- **Taille** : bordure de 120 blocs (`taille_lobby`).
+- **Modifier l'île** : changer `outils/ile.py`, `python3 outils/ile.py`, déployer, puis
+  `./outils.sh cmd spawn "forceload add -48 -48 47 47"`, attendre 5 s,
+  `./outils.sh cmd spawn "function lqdm:ile/construire"` et `./outils.sh cmd spawn "forceload remove all"`.
+- Les PNJ (FancyNpcs) gardent leurs anciennes coordonnées : à replacer sur l'île après le
+  déploiement (`/npc movehere`).
+
 ## Packs et événements saisonniers (ex. Noël)
 
 - **Bedrock** : dépose le `.mcpack` dans `contenu/packs-bedrock/`. Geyser l'envoie à chaque

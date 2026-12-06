@@ -134,6 +134,8 @@ services:
       DIFFICULTY: peaceful
       PVP: "false"
       LEVEL_TYPE: FLAT
+      # Monde vide (seulement à la création du monde) ; l'île flottante est construite par tasks/ile.yml
+      GENERATOR_SETTINGS: '{{ generateur_spawn }}'
       GENERATE_STRUCTURES: "false"
       SPAWN_MONSTERS: "false"
       SPAWN_ANIMALS: "false"
@@ -165,6 +167,24 @@ services:
     networks: [interne]
 
 {% endfor %}
+{% if crack | bool %}
+  # --- Salle d'attente des joueurs crack (PicoLimbo) -------------------------------
+  # VeloAuth (proxy) y garde les joueurs sans compte Microsoft jusqu'à /register ou /login,
+  # puis les envoie au spawn. Aucun monde, presque aucune mémoire. 127.0.0.1 seulement.
+  limbo:
+    image: {{ image_picolimbo }}
+    container_name: mc-limbo
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [all]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - {{ base }}/limbo/server.toml:/usr/src/app/server.toml:ro
+    ports:
+      - "127.0.0.1:{{ port_limbo }}:25565"
+    networks: [interne]
+
+{% endif %}
 {% if https_actif | bool %}
   # --- DNS dynamique : garde {{ domaine }} pointé sur l'IP de la maison ------------
   ddns:

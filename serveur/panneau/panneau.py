@@ -171,7 +171,10 @@ def systeme():
 # --- Joueurs ------------------------------------------------------------------------------
 
 def edition(uuid):
-    return 'Bedrock' if uuid.startswith('00000000-0000-0000-0009') else 'Java'
+    if uuid.startswith('00000000-0000-0000-0009'):
+        return 'Bedrock'
+    # UUID « hors ligne » (version 3, calculé depuis le pseudo) = version crack (VeloAuth)
+    return 'Java crack' if len(uuid) > 14 and uuid[14] == '3' else 'Java'
 
 
 def stats_joueur(uuid):

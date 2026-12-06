@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sauvegarde des mondes Paper et de la base LuckPerms. Lancé chaque nuit par mc-sauvegarde.timer,
+# Sauvegarde des mondes Paper et des bases LuckPerms et VeloAuth. Lancé chaque nuit par mc-sauvegarde.timer,
 # ou à la main : ./outils.sh sauvegarde
 set -uo pipefail
 
@@ -32,6 +32,16 @@ else
   echo "ERREUR : base LuckPerms"; echec=1
 fi
 
+{% if crack | bool %}
+# Comptes des joueurs crack (VeloAuth) : sans eux, chacun devrait refaire /register
+if docker exec mc-mariadb sh -c 'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction veloauth' \
+    | gzip >"$DEST/veloauth-$DATE.sql.gz"; then
+  echo "ok : base VeloAuth"
+else
+  echo "ERREUR : base VeloAuth"; echec=1
+fi
+
+{% endif %}
 find "$DEST" -type f -mtime +"$GARDER_JOURS" -delete
 {% if sauvegarde_rsync | default('') | length > 0 %}
 

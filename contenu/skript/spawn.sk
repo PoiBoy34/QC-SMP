@@ -32,3 +32,10 @@ on inventory click:
 on spawn:
 	spawn reason is natural or chunk generation
 	cancel event
+
+# L'île flotte dans le vide : qui tombe est ramené au spawn (sans dégâts).
+every second:
+	loop all players:
+		y-coordinate of loop-player < 70
+		teleport loop-player to lieuSur(spawn of world "world")
+		send action bar "&bOups ! Retour au spawn." to loop-player
