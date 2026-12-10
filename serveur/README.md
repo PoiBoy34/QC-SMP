@@ -348,6 +348,10 @@ Deux systèmes, parce que Bedrock n'accepte aucun mod qui touche au micro :
 Les deux ne se mélangent pas : un joueur sur Simple Voice Chat n'entend pas ceux de `/audio`.
 Pour les joueurs : **`/vocal`** affiche les étapes selon leur appareil (console : code sur
 session.openaudiomc.net, puis `/audio CODE` ; `/voice` est le même que `/audio`).
+Pour les joueurs Bedrock, `/vocal` donne seulement les consignes de leur appareil (téléphone :
+la page sur un autre appareil ; console : sur le téléphone ; PC Windows : le navigateur) :
+`contenu/skript/appareil.sk` lit l'appareil dans Floodgate grâce à l'addon **skript-reflect**
+(version figée dans `group_vars/all.yml`). Sans lui, `/vocal` donne les consignes pour tous.
 
 ## Noël sur le SMP (jusqu'au 6 janvier)
 

@@ -317,7 +317,7 @@
   ansible.builtin.set_fact:
     scripts_lqdm: >-
       {{ scripts_lqdm | default([])
-         + [[item.nom, 'tous.sk'], [item.nom, 'admin.sk'], [item.nom, 'spawn.sk' if item.type == 'spawn' else 'pas-spawn.sk']]
+         + [[item.nom, 'tous.sk'], [item.nom, 'admin.sk'], [item.nom, 'appareil.sk'], [item.nom, 'spawn.sk' if item.type == 'spawn' else 'pas-spawn.sk']]
          + ([[item.nom, 'pas-smp.sk']] if item.type != 'smp' else [])
          + ([[item.nom, 'noel.sk'], [item.nom, 'noel-boss.sk'], [item.nom, 'smp.sk']] if item.type == 'smp' else []) }}
   loop: "{{ serveurs_paper }}"

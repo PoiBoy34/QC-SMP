@@ -33,13 +33,29 @@ command /vocal:
 	description: Comment parler aux joueurs proches de toi
 	trigger:
 		if name of player starts with ".":
-			send "&b&lVocal (Bedrock) : il te faut un navigateur."
-			send "&f1. Va sur &asession.openaudiomc.net&f et appuie sur &aGet a code"
-			send "&f2. Autorise le micro, puis tape ici &a/audio &f+ ton code (ex. : &a/audio 1234&f)"
-			send "&e&lTu joues sur téléphone ?&e Ouvre la page sur un &lautre appareil&e (2e téléphone,"
-			send "&etablette ou PC) : si elle reste sur le même téléphone, le micro se coupe dès que"
-			send "&etu reviens dans Minecraft."
-			send "&7Sur console : sers-toi de ton téléphone. Des écouteurs évitent l'écho. Garde la page ouverte."
+			# Appareil connu grâce à appareil.sk (skript-reflect) ; sinon, consignes pour tous
+			set {_app} to {-lqdm::appareil::%uuid of player%} ? "inconnu"
+			send "&b&lVocal : il te faut une page web."
+			if {_app} is "telephone":
+				send "&f1. Sur un &lAUTRE appareil&f (2e téléphone, tablette ou PC), va sur &asession.openaudiomc.net"
+				send "&f2. Appuie sur &aGet a code&f et autorise le micro"
+				send "&f3. Ici, tape &a/audio &f+ ton code (ex. : &a/audio 1234&f)"
+				send "&ePas sur ce téléphone-ci : il couperait le micro dès que tu reviens dans Minecraft."
+			else if {_app} is "console":
+				send "&f1. Sur ton téléphone, va sur &asession.openaudiomc.net"
+				send "&f2. Appuie sur &aGet a code&f et autorise le micro"
+				send "&f3. Sur la console, tape &a/audio &f+ ton code (ex. : &a/audio 1234&f)"
+			else if {_app} is "pc":
+				send "&f1. Dans ton navigateur, va sur &asession.openaudiomc.net"
+				send "&f2. Clique sur &aGet a code&f et autorise le micro"
+				send "&f3. Ici, tape &a/audio &f+ ton code (ex. : &a/audio 1234&f)"
+			else:
+				send "&f1. Va sur &asession.openaudiomc.net&f et appuie sur &aGet a code"
+				send "&f2. Autorise le micro, puis tape ici &a/audio &f+ ton code (ex. : &a/audio 1234&f)"
+				send "&e&lTu joues sur téléphone ?&e Ouvre la page sur un &lautre appareil&e (2e téléphone,"
+				send "&etablette ou PC) : sur le même téléphone, le micro se coupe quand tu reviens dans le jeu."
+				send "&7Sur console : sers-toi de ton téléphone."
+			send "&7Des écouteurs évitent l'écho. Garde la page ouverte pendant que tu joues."
 		else:
 			send "&b&lVocal sur PC :"
 			send "&fAvec le launcher LQDM : c'est déjà prêt, touche &aV&f pour les réglages."

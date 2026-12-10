@@ -44,6 +44,9 @@ url_mcxboxbroadcast: https://github.com/MCXboxBroadcast/Broadcaster/releases/lat
 #    (port du serveur - 1000), joint par le proxy sur 127.0.0.1 seulement.
 #  - OpenAudioMc : dans le navigateur (/audio), Java ET Bedrock ; passe par leur nuage, aucun port.
 url_voicechat_velocity: https://cdn.modrinth.com/data/9eGKb6K1/versions/Ue35nhwF/voicechat-velocity-2.6.26.jar
+# skript-reflect : addon Skript (version figée) ; contenu/skript/appareil.sk s'en sert pour lire dans
+# Floodgate l'appareil des joueurs Bedrock (téléphone, console, PC), utilisé par /vocal.
+url_skript_reflect: https://github.com/SkriptLang/skript-reflect/releases/download/v2.6.3/skript-reflect-2.6.3.jar
 url_openaudiomc: https://github.com/Mindgamesnl/OpenAudioMc/releases/download/6.10.18/openaudiomc-6.10.18.jar
 
 # Pont Discord (tchat du jeu ↔ salon Discord) : version figée, sa config est traduite pour elle

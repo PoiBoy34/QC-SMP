@@ -1,0 +1,19 @@
+# Appareil des joueurs Bedrock (téléphone, console ou PC Windows), lu dans Floodgate.
+# Demande l'addon skript-reflect (installé par serveur/deploy.sh). Sert à /vocal (tous.sk) pour
+# donner seulement les consignes de l'appareil du joueur. Variable en mémoire seulement ({-...}).
+import:
+	org.geysermc.floodgate.api.FloodgateApi
+
+on join:
+	set {_fp} to FloodgateApi.getInstance().getPlayer(uuid of player)
+	{_fp} is set
+	set {_os} to {_fp}.getDeviceOs().name()
+	if {_os} is "GOOGLE", "IOS", "AMAZON" or "WINDOWS_PHONE":
+		set {-lqdm::appareil::%uuid of player%} to "telephone"
+	else if {_os} is "PS4", "NX" or "XBOX":
+		set {-lqdm::appareil::%uuid of player%} to "console"
+	else:
+		set {-lqdm::appareil::%uuid of player%} to "pc"
+
+on quit:
+	delete {-lqdm::appareil::%uuid of player%}
