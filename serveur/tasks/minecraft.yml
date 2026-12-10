@@ -517,7 +517,7 @@
     - { regexp: "(\\n  suggest-connection: ).*", replace: "\\1'&7&oDes sons te manquent ! Ouvre le vocal et l''audio avec /audio'" }
     - { regexp: "(\\n  preparing-session: ).*", replace: "\\1'&7&oPréparation de ton lien audio...'" }
     - { regexp: "(\\n  click-to-connect: ).*", replace: "\\1'\\\\n&b&lClique &aici&b&l pour ouvrir le vocal de proximité !\\\\n&3Garde la page ouverte pendant que tu joues.\\\\n '" }
-    - { regexp: "(\\n  connect-prompt-bedrock: ).*", replace: "\\1'\\\\n&b&lVocal de proximité : sur ton téléphone ou ton PC, va sur &a{domain}&b&l,\\\\n&b&lclique « Get a code », autorise le micro, puis tape ici &a/audio TONCODE\\\\n '" }
+    - { regexp: "(\\n  connect-prompt-bedrock: ).*", replace: "\\1'\\\\n&b&lVocal : va sur &a{domain}&b&l, appuie sur &aGet a code\\\\n&b&lpuis tape ici &a/audio &b&l+ ton code (ex. : &a/audio 1234&b&l).\\\\n&eSur téléphone : ouvre la page sur un AUTRE appareil, sinon le micro se coupe.\\\\n&7Aide : /vocal\\\\n '" }
     - { regexp: "(\\n  session-error: ).*", replace: "\\1'&cErreur en préparant ton lien audio. Réessaie /audio dans un moment.'" }
     - { regexp: "(\\n  click-to-connect-hover: ).*", replace: "\\1'&6Clique pour ouvrir le vocal dans ton navigateur'" }
     - { regexp: "(\\n  click-link-expired: ).*", replace: "\\1'&3Ton lien audio a expiré. Tape &b/audio&3 pour en avoir un nouveau.'" }
