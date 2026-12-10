@@ -18,6 +18,8 @@ Le plus simple reste le [menu LQDM](/wiki/menu-lqdm/).
 | `/games` (ou `/jeux`) | Le menu des mini-jeux |
 | `/rules` (ou `/regles`) | Les règles |
 | `/noel` | Le menu de l'événement de Noël (jusqu'au 6 janvier) |
+| `/vocal` | Comment utiliser le vocal de proximité, sur PC ou console |
+| `/audio` | Ouvre le vocal dans le navigateur (sur console : `/audio` + ton code) |
 
 ## Sur la survie
 

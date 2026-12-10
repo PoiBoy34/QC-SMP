@@ -27,6 +27,21 @@ command /noel:
 	trigger:
 		execute console command "dialog show %player's name% lqdm:noel"
 
+# Le vocal de proximité, expliqué simplement selon l'appareil du joueur (Bedrock = pseudo avec un point).
+command /vocal:
+	aliases: vc
+	description: Comment parler aux joueurs proches de toi
+	trigger:
+		if name of player starts with ".":
+			send "&b&lVocal sur console ou téléphone :"
+			send "&f1. Sur ton téléphone, va sur &asession.openaudiomc.net"
+			send "&f2. Appuie sur &aGet a code&f et autorise le micro"
+			send "&f3. Ici, tape &a/audio &f+ ton code (ex. : &a/audio 1234&f)"
+		else:
+			send "&b&lVocal sur PC :"
+			send "&fAvec le launcher LQDM : c'est déjà prêt, touche &aV&f pour les réglages."
+			send "&fSinon (ou pour parler aux joueurs console) : tape &a/audio&f et clique le lien."
+
 command /smp:
 	aliases: survie
 	description: Aller sur le serveur de survie

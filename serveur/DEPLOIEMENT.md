@@ -3,6 +3,10 @@
 Du Proxmox prêt au premier joueur connecté, environ une heure. Les détails et le dépannage
 sont dans le [README](README.md).
 
+> **« La maison » dans ce dépôt = le site du serveur, chez ta mère** (routeur Bell Home Hub,
+> réseau 192.168.2.0/24 : hôte Proxmox pve5 192.168.2.133, VM 192.168.2.134). Ce n'est pas
+> ton propre domicile, qui est un autre réseau.
+
 ## Avant de commencer
 
 - [ ] Un PC sous **Linux, macOS ou Windows avec WSL** (sur Windows : installe Ubuntu
@@ -116,11 +120,11 @@ la maison à **tes** appareils, pas aux joueurs. Serveur NetBird : https://netbi
 par lien expire après 24 h, un pair connecté par clé n'expire jamais.
 
 1. https://netbird.mekhorizon.org → **Setup Keys** → **Create Setup Key** : *Reusable* coché
-   (limite 5), expiration 365 jours, **Auto-assigned groups : `routeurs-maison`**, *Ephemeral* décoché.
+   (limite 5), expiration 365 jours, **Auto-assigned groups : `res-maison`**, *Ephemeral* décoché.
 2. Mets-la dans `secrets.yml` : `netbird_setup_key: "…"`, puis `./deploy.sh --tags netbird`.
    Les deux machines se connectent (`lqdm-proxmox` et `lqdm-vm-minecraft`).
 3. Une seule fois, **Network Routes** → la route `192.168.2.0/24` → *routing peer* : le
-   **groupe** `routeurs-maison` (haute disponibilité), distribution *All*, *Masquerade* activé.
+   **groupe** `res-maison` (haute disponibilité), distribution *All*, *Masquerade* activé.
 4. Installe NetBird sur ton PC et ton téléphone, avec l'adresse de gestion
    `https://netbird.mekhorizon.org`.
 

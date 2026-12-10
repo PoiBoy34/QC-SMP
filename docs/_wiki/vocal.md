@@ -4,23 +4,19 @@ categorie: Le serveur
 ordre: 5
 description: "Parler aux joueurs proches de toi, sur PC ou sur console."
 ---
-Sur LQDM, tu peux **parler avec ta voix** aux joueurs qui sont près de toi : plus ils sont loin,
-moins tu les entends. Il y a deux façons, selon ton appareil.
+Parle avec ta voix aux joueurs **près de toi** : plus ils sont loin, moins tu les entends.
 
-## Sur PC avec le launcher LQDM : dans le jeu
+Perdu ? Tape **`/vocal`** dans le jeu : il te dit quoi faire selon ton appareil.
 
-Le mod **Simple Voice Chat** est déjà dans le pack. Rien à installer.
+## Sur console ou téléphone
 
-- Touche **V** : les réglages (micro, volume, test).
-- Par défaut, tu parles en gardant une touche enfoncée (réglable dans **V**), ou micro toujours ouvert.
-- Une icône au-dessus de la tête montre qui parle.
-
-Les joueurs sur console ne t'entendent pas par ce mod : pour eux, utilise aussi la méthode du navigateur.
-
-## Sur console, téléphone ou PC : dans le navigateur
-
-Tape **`/audio`** dans le tchat : un lien apparaît. Ouvre-le sur ton téléphone ou ton ordinateur
-(sur console, sers-toi de ton téléphone à côté), accepte le micro, et c'est parti. Le vocal suit
-ta position dans le jeu : tu entends les joueurs proches, sur PC comme sur console.
+1. Sur ton téléphone, va sur **session.openaudiomc.net**
+2. Appuie sur **Get a code** et autorise le micro
+3. Dans le jeu, tape **`/audio`** suivi de ton code (exemple : `/audio 1234`)
 
 Garde la page ouverte pendant que tu joues.
+
+## Sur PC
+
+- **Avec le launcher LQDM** : c'est déjà prêt. Touche **V** pour régler ton micro.
+- **Sans le launcher**, ou pour parler aussi aux joueurs sur console : tape **`/audio`** et clique le lien.

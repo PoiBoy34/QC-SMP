@@ -504,6 +504,34 @@
     serveurs_paper: "{{ serveurs_paper | rejectattr('nom', 'in', arretes_expres.stdout_lines) | list }}"
   when: arretes_expres.stdout_lines | length > 0
 
+# OpenAudioMc (vocal par navigateur, /audio ou /voice) : messages en français. Bedrock ne peut pas
+# cliquer un lien : le joueur ouvre le site, clique « Get a code », puis tape /audio <code> en jeu.
+# Le fichier est créé au premier démarrage du proxy.
+- name: Vocal — réglages d'OpenAudioMc (proxy)
+  ansible.builtin.replace:
+    path: "{{ base }}/proxy/plugins/openaudiomc/config.yml"
+    regexp: "{{ item.regexp }}"
+    replace: "{{ item.replace }}"
+  loop:
+    - { regexp: "token-auto-login: false", replace: "token-auto-login: true" }
+    - { regexp: "(\\n  suggest-connection: ).*", replace: "\\1'&7&oDes sons te manquent ! Ouvre le vocal et l''audio avec /audio'" }
+    - { regexp: "(\\n  preparing-session: ).*", replace: "\\1'&7&oPréparation de ton lien audio...'" }
+    - { regexp: "(\\n  click-to-connect: ).*", replace: "\\1'\\\\n&b&lClique &aici&b&l pour ouvrir le vocal de proximité !\\\\n&3Garde la page ouverte pendant que tu joues.\\\\n '" }
+    - { regexp: "(\\n  connect-prompt-bedrock: ).*", replace: "\\1'\\\\n&b&lVocal de proximité : sur ton téléphone ou ton PC, va sur &a{domain}&b&l,\\\\n&b&lclique « Get a code », autorise le micro, puis tape ici &a/audio TONCODE\\\\n '" }
+    - { regexp: "(\\n  session-error: ).*", replace: "\\1'&cErreur en préparant ton lien audio. Réessaie /audio dans un moment.'" }
+    - { regexp: "(\\n  click-to-connect-hover: ).*", replace: "\\1'&6Clique pour ouvrir le vocal dans ton navigateur'" }
+    - { regexp: "(\\n  click-link-expired: ).*", replace: "\\1'&3Ton lien audio a expiré. Tape &b/audio&3 pour en avoir un nouveau.'" }
+  loop_control:
+    label: "{{ item.regexp | truncate(30) }}"
+  failed_when: false
+  register: oa_config
+
+- name: Vocal — recharger OpenAudioMc si ses réglages ont changé
+  ansible.builtin.command: docker exec mc-proxy rcon-cli "oa reload"
+  when: oa_config.changed
+  changed_when: true
+  failed_when: false
+
 - name: Versions crack — base de VeloAuth
   ansible.builtin.include_tasks: veloauth-base.yml
   when: crack | bool

@@ -22,6 +22,10 @@ Un script, `./deploy.sh`, qui fait tout depuis ton PC :
 Plus : liste blanche commune à tous les serveurs, sauvegarde chaque nuit, certificat HTTPS
 renouvelé automatiquement, et redémarrage automatique du proxy si l'IP de la maison change.
 
+> **« La maison » dans ce dépôt = le site du serveur, chez ta mère** (routeur Bell Home Hub,
+> réseau 192.168.2.0/24 : hôte Proxmox pve5 192.168.2.133, VM 192.168.2.134). Ce n'est pas
+> ton propre domicile, qui est un autre réseau.
+
 ## Pourquoi Docker Compose et pas Crafty Controller
 
 Crafty fait tourner tous les serveurs dans un seul conteneur et garde leur config dans sa propre
@@ -187,7 +191,7 @@ ton serveur NetBird auto-hébergé (`netbird_url`, https://netbird.mekhorizon.or
 - `--disable-dns` : Proxmox garde la main sur son DNS. `--disable-client-routes` : l'hôte ne
   prend jamais les routes des autres pairs (sortie Internet, etc.). Routage IPv4 seulement,
   pour ne pas couper l'IPv6 automatique de l'hôte.
-- **Deux routeurs** : l'hôte Proxmox et la VM Minecraft (groupe `routeurs-maison`, route en
+- **Deux routeurs** : l'hôte Proxmox et la VM Minecraft (groupe `res-maison`, route en
   haute disponibilité). Si l'un tombe, l'accès passe par l'autre.
 - Connexion : **toujours par la clé** `netbird_setup_key` de `secrets.yml` (passée par un fichier
   effacé tout de suite). Un pair connecté par clé n'expire jamais ; par lien SSO
