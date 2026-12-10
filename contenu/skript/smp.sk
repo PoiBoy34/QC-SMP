@@ -23,7 +23,8 @@ command /ec [<player>]:
 # - Un enderman sur quatre est un « Enderman du Néant » : deux fois plus de vie, plus fort, plus rapide.
 # - Quand le dragon tombe sous la moitié de sa vie, il appelle ses Gardes (phantoms renforcés).
 # - SURPRISE : à la mort du dragon, le Gardien du Néant apparaît sur le portail (évocateur géant :
-#   crocs, vex). Il garde un vrai trésor : totem d'immortalité, lingot de netherite, carapaces de shulker.
+#   crocs, vex). Il garde un vrai trésor : lingots de netherite, pomme d'or enchantée, carapaces de shulker
+#   (plus de totem : ils sont réservés aux événements et aux giveaways).
 
 on spawn of enderman:
 	"%environment of world of event-entity%" is "the end"
@@ -58,8 +59,50 @@ on death of ender dragon:
 on death of evoker:
 	scoreboard tags of victim contain "LQDM_GARDIEN"
 	clear drops
-	add 1 totem of undying to drops
-	add 1 netherite ingot to drops
+	add 2 netherite ingots to drops
+	add 1 enchanted golden apple to drops
 	add 4 of shulker shell to drops
 	drop 1500 xp at location of victim
 	broadcast "&5&l[End] &dLe Gardien du Néant est vaincu ! Le trésor du Néant est à vous."
+
+# --- Une seule masse sur le serveur ----------------------------------------------------------------
+# Recette (datapack, outils/contenu.py) : œuf du dragon au-dessus d'un bâton de Breeze.
+# Une masse donnée en événement (/give) ne compte pas. Pour en permettre une nouvelle :
+#   /sk eval delete {lqdm::masse::fabriquee}   (ou en console : sk eval ...)
+on craft of mace:
+	if {lqdm::masse::fabriquee} is set:
+		cancel event
+		send "&cLa masse unique a déjà été fabriquée par &f%{lqdm::masse::fabriquee}%&c."
+		stop
+	set {lqdm::masse::fabriquee} to name of player
+	broadcast "&6&l[Masse] &e%player% &6vient de fabriquer LA masse unique du serveur !"
+
+# --- Pas d'élytres en combat (comme le plugin No Elytra During Combat) ----------------------------
+# Un joueur qui frappe ou est frappé par un autre joueur (épée, flèche, trident…) est « en combat »
+# pendant 15 secondes : il ne peut pas s'envoler, et s'il vole déjà, il retombe.
+# Les mobs ne comptent pas. Les admins (lqdm.elytre.combat) ne sont pas bloqués.
+# Demande skript-reflect (installé par serveur/deploy.sh) pour l'événement de vol plané.
+import:
+	org.bukkit.event.entity.EntityToggleGlideEvent
+
+on damage of player:
+	attacker is a player
+	attacker is not victim
+	set {-lqdm::combat::%uuid of victim%} to now
+	set {-lqdm::combat::%uuid of attacker%} to now
+	if victim is gliding:
+		victim.setGliding(false)
+		send action bar "&cEn combat : élytres désactivées 15 s" to victim
+
+on EntityToggleGlideEvent:
+	event.isGliding() is true
+	set {_j} to event.getEntity()
+	{_j} is a player
+	{_j} doesn't have permission "lqdm.elytre.combat"
+	{-lqdm::combat::%uuid of {_j}%} is set
+	difference between {-lqdm::combat::%uuid of {_j}%} and now is less than 15 seconds
+	cancel event
+	send action bar "&cEn combat : élytres désactivées encore quelques secondes" to {_j}
+
+on quit:
+	delete {-lqdm::combat::%uuid of player%}

@@ -738,6 +738,25 @@
     label: "{{ item.nom }}"
   changed_when: false
 
+# Règles du serveur (10 déc. 2026) : pas de barre de localisation (les points des autres joueurs).
+# Sur le SMP : temps clair en permanence (plus de neige qui tombe, elle fait laguer les iPad ; la neige
+# au sol reste). Noms de 26.x puis anciens noms : le serveur ignore celui qu'il ne connaît pas.
+- name: Règles — pas de barre de localisation, et temps clair sur le SMP
+  ansible.builtin.shell: |
+    for regle in locator_bar locatorBar; do
+      docker exec mc-{{ item.nom }} rcon-cli "gamerule $regle false" >/dev/null 2>&1 || true
+    done
+    {% if item.type == 'smp' %}
+    for regle in advance_weather doWeatherCycle; do
+      docker exec mc-{{ item.nom }} rcon-cli "gamerule $regle false" >/dev/null 2>&1 || true
+    done
+    docker exec mc-{{ item.nom }} rcon-cli "weather clear" >/dev/null 2>&1 || true
+    {% endif %}
+  loop: "{{ serveurs_paper }}"
+  loop_control:
+    label: "{{ item.nom }}"
+  changed_when: false
+
 # Une seule fois : les animaux nés avec le monde plat s'en vont (les décorations restent).
 - name: Mobs — retirer ceux qui sont déjà au spawn (une fois)
   ansible.builtin.shell: >-

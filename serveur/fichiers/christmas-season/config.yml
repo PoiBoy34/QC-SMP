@@ -69,8 +69,8 @@ biome:
   # Put snow layers on the surface and freeze still water immediately when a chunk is
   # converted (otherwise snow only accumulates slowly during the storm)
   instantSnow:
-    enabled: false
-    coverage: 0.8           # share of surface blocks that get a snow layer
+    enabled: true           # LQDM : la neige est posée au sol, sans flocons qui tombent
+    coverage: 0.6           # share of surface blocks that get a snow layer
     freezeWater: true
 
   # /xmas biome convert-all: default radius in chunks around the world spawn
@@ -87,7 +87,7 @@ biome:
     removeIce: true
 
 snowstorm:
-  enabled: true
+  enabled: false            # LQDM (10 déc.) : plus de neige qui tombe, elle faisait laguer (iPad). Neige au sol : instantSnow
   forceWeatherTicks: 200
   mode: auto                # auto = alternate on/off phases, manual = always on, none = weather untouched
   auto:                     # LQDM : tempêtes courtes et rares (avant : 150 s sur 45 s de pause)

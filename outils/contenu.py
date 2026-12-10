@@ -350,8 +350,37 @@ def recette(id_, d):
             'ingredients': r['ingredients'], 'result': resultat}
 
 
+# Règles du serveur (annonce du 10 déc. 2026) : on retire les SOURCES des objets interdits, jamais les
+# objets eux-mêmes. Un objet donné en événement ou en giveaway (/give) reste donc valable.
+#  - Armures en netherite : plus d'amélioration à la table de forgeron (le gabarit demandé, une
+#    barrière, est introuvable en survie). Les outils en netherite restent permis.
+#  - Masse : bâton de Breeze + œuf du dragon (au lieu du noyau lourd). Une seule masse sur le
+#    serveur : l'œuf est unique, et contenu/skript/smp.sk refuse une 2e fabrication.
+#  - Totems d'immortalité : les évocateurs n'en lâchent plus (seule source vanilla).
+def regles_vanilla():
+    r = {}
+    for piece in ('helmet', 'chestplate', 'leggings', 'boots'):
+        r[f'data/minecraft/recipe/netherite_{piece}_smithing.json'] = {
+            'type': 'minecraft:smithing_transform', 'template': 'minecraft:barrier',
+            'base': f'minecraft:diamond_{piece}', 'addition': '#minecraft:netherite_tool_materials',
+            'result': {'id': f'minecraft:netherite_{piece}'}}
+    r['data/minecraft/recipe/mace.json'] = {
+        'type': 'minecraft:crafting_shaped', 'category': 'equipment',
+        'key': {'#': 'minecraft:dragon_egg', 'I': 'minecraft:breeze_rod'},
+        'pattern': [' # ', ' I '], 'result': {'id': 'minecraft:mace'}}
+    r['data/minecraft/loot_table/entities/evoker.json'] = {
+        'type': 'minecraft:entity', 'random_sequence': 'minecraft:entities/evoker',
+        'pools': [{'rolls': 1, 'condition': {'type': 'minecraft:killed_by_player'}, 'entries': [{
+            'type': 'minecraft:item', 'name': 'minecraft:emerald', 'modifier': [
+                {'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 0, 'max': 1}},
+                {'type': 'minecraft:enchanted_count_increase', 'enchantment': 'minecraft:looting',
+                 'count': {'type': 'minecraft:uniform', 'min': 0.0, 'max': 1.0}}]}]}]}
+    return {k: js(v) for k, v in r.items()}
+
+
 def datapack_menus(menus, format_, items=()):
-    fichiers = {'pack.mcmeta': mcmeta(f'{NOM} : menus et recettes du serveur', format_, 'donnees')}
+    fichiers = {'pack.mcmeta': mcmeta(f'{NOM} : menus, recettes et règles du serveur', format_, 'donnees')}
+    fichiers.update(regles_vanilla())
     for it in items:
         if 'recette' in it['def']:
             fichiers[f'data/{NS}/recipe/{it["id"]}.json'] = js(recette(it['id'], it['def']))
