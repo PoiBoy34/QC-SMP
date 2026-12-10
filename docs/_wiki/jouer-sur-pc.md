@@ -31,7 +31,10 @@ modifiés sont retéléchargés.
 
 Seulement des mods qui ne changent pas le jeu : **Sodium** (plus d'images par seconde),
 **Iris** et les shaders **Complementary** (éteints par défaut), **Flashback** (pour filmer tes
-parties) et **Mod Menu**. Tout le monde reste à égalité, y compris avec les joueurs sur console.
+parties), **Mod Menu**, **JEI** (la liste de tous les items à droite de l'inventaire : clique un
+item pour voir sa recette, touche **R**, ou à quoi il sert, touche **U**) et **Simple Voice Chat**
+(le [vocal de proximité](/wiki/vocal/), touche **V**). Tout le monde reste à égalité, y compris
+avec les joueurs sur console.
 
 ## Mac et autres launchers
 

@@ -245,17 +245,23 @@ refusé quand `ElfeDuNord26` existe.
 Le spawn n'est plus un monde plat : c'est une **île enneigée qui flotte dans le ciel** (monde vide,
 il y neige), avec un dessous de roche en pointe et quatre îlots flottants autour. Dessus :
 
-- une place en pierre avec lampadaires et bancs, et le mot de bienvenue ;
+- une place en pierre avec lampadaires et bancs, et le mot de bienvenue au milieu, juste devant
+  le point d'apparition ;
 - un grand sapin de Noël décoré (étoile, boules, lumières) et ses cadeaux ;
 - des cannes en sucre d'orge le long du chemin, des petits sapins enneigés ;
-- **le Québec** : un grand drapeau fleurdelisé avec « Je me souviens », une cabane à sucre
-  (évaporateur, chaudières, cheminée qui fume), un bonhomme de neige avec sa tuque rouge ;
+- **le Québec** : un grand drapeau fleurdelisé avec « Je me souviens », une **cabane à sucre
+  grandeur nature** où l'on se promène (11 × 10 : évaporateur et cheminée qui fume, grande table,
+  barils, comptoir de sirop), un bonhomme de neige avec sa tuque rouge ;
 - un belvédère au sud, au bord du vide ;
 - **le point d'apparition** : la rosace au centre de la place (quatre lumières au sol) ; on y
   arrive tourné vers le sapin ;
 - **un babillard** à l'ouest de la place : des panneaux cliquables (Survie, Mini-jeux, Règles,
-  Menu, Noël, Spawn). Pour en ajouter, voir `PANNEAUX` dans `outils/ile.py` : chaque panneau
-  lance une commande (souvent une commande Skript de `contenu/skript/tous.sk`).
+  Menu, Noël, Spawn). Un clic droit lance la commande, sur Java et Bedrock ; le texte ne se
+  modifie pas. C'est le titre (1re ligne) qui choisit la commande : `contenu/skript/spawn.sk`.
+  Pour en ajouter un : `PANNEAUX` dans `outils/ile.py`, plus une ligne dans `spawn.sk`.
+- **Inventaire de lobby** : en arrivant, l'inventaire est vidé (celui de la survie, sur le SMP,
+  n'est pas touché) et on reçoit la **boussole du menu**, qu'on ne peut ni jeter, ni déplacer, ni
+  perdre : elle revient toute seule (vérifié aux 3 secondes). Les op en créatif ne sont pas touchés.
 
 Aperçu (vu du dessus, puis du sud) : `apercu-ile-spawn.png`.
 
@@ -340,6 +346,8 @@ Deux systèmes, parce que Bedrock n'accepte aucun mod qui touche au micro :
   leur tableau de bord ; y activer le vocal.
 
 Les deux ne se mélangent pas : un joueur sur Simple Voice Chat n'entend pas ceux de `/audio`.
+Pour les joueurs : **`/vocal`** affiche les étapes selon leur appareil (console : code sur
+session.openaudiomc.net, puis `/audio CODE` ; `/voice` est le même que `/audio`).
 
 ## Noël sur le SMP (jusqu'au 6 janvier)
 
