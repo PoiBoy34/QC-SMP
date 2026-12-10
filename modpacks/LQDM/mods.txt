@@ -18,6 +18,12 @@ iris
 
 # Confort
 modmenu
+# Liste de tous les items à droite de l'inventaire (comme Too Many Items) : recettes et usages
+# (touches R et U sur un item). Le mode triche ne marche que pour les op.
+jei?
+# Vocal de proximité dans le jeu (touche V : réglages ; parler : touche choisie ou micro ouvert).
+# Les joueurs Bedrock passent par /audio (OpenAudioMc, dans le navigateur).
+simple-voice-chat
 
 # Rendu (purement visuel) : modèles et textures d'entités, textures connectées.
 # Le pack de Noël s'en sert (bonhommes en pain d'épices, guirlandes) ; sans eux, il marche quand même.

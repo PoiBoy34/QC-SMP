@@ -107,7 +107,7 @@
   // --- Onglets --------------------------------------------------------------------------
   const chargeurs = {
     tableau: chargerTableau, joueurs: chargerJoueurs, admins: chargerAdmins,
-    console: ouvrirConsole, journaux: chargerJournaux, fichiers: chargerFichiers, historique: chargerHistorique,
+    console: ouvrirConsole, journaux: chargerJournaux, fichiers: chargerFichiers, mondes: chargerMondes, historique: chargerHistorique,
   };
   function ouvrir(nom) {
     if (!chargeurs[nom]) nom = 'tableau';
@@ -452,6 +452,60 @@
   }
   ['#serveur-fichiers', '#genre-fichiers'].forEach((s) => $(s).addEventListener('change', () => { $('#avis-redemarrage').hidden = true; chargerFichiers(); }));
 
+  // --- Mondes (Nether et End) -------------------------------------------------------------
+  async function chargerMondes(enFond) {
+    await serveurs().catch(echec);
+    remplirChoix($('#serveur-mondes'), false);
+    const nom = $('#serveur-mondes').value;
+    if (!nom) return;
+    if (enFond && etat.mondesOccupe) return;            // une action est en cours
+    if (!enFond) $('#liste-mondes').replaceChildren(el('p', { class: 'discret', texte: 'Calcul des tailles…' }));
+    try {
+      const d = await api('mondes/' + encodeURIComponent(nom));
+      const base = 'mondes/' + encodeURIComponent(nom) + '/';
+      const agir = async (dim, action, corps) => {
+        etat.mondesOccupe = true;
+        note(action === 'reinitialiser' ? 'Réinitialisation en cours (environ une minute)…' : 'Redémarrage de ' + nomServeur(nom) + '…');
+        try {
+          await api(base + dim + '/' + action, { methode: 'POST', json: corps || {} });
+          note('Fait');
+        } catch (e) { echec(e); }
+        etat.mondesOccupe = false;
+        chargerMondes();
+      };
+      $('#liste-mondes').replaceChildren(...d.dimensions.map((m) => el('div', { class: 'carte element' + (m.active ? '' : ' eteint') },
+        el('span', {}, el('strong', { texte: m.nom }), m.active ? el('span', { class: 'badge', texte: 'ouvert' }) : el('span', { class: 'badge', texte: 'bloqué' })),
+        el('span', { class: 'discret', texte: m.existe ? octets(m.taille) : 'pas encore généré' }),
+        m.garder_inventaire === null || m.garder_inventaire === undefined ? null
+          : el('label', { class: 'discret', title: 'keepInventory : on garde son stuff et son XP en mourant dans ce monde' },
+            el('input', { type: 'checkbox', checked: m.garder_inventaire, onchange: async (ev) => {
+              const oui = ev.target.checked;
+              try {
+                await api(base + m.id + '/' + (oui ? 'garder-inventaire' : 'perdre-inventaire'), { methode: 'POST', json: {} });
+                note('keepInventory ' + (oui ? 'activé' : 'désactivé') + ' : ' + m.nom + ' de ' + nomServeur(nom) + ' (tout de suite, sans redémarrage)');
+              } catch (e) { ev.target.checked = !oui; echec(e); }
+            } }), ' Garder l\'inventaire à la mort'),
+        m.gerable ? el('span', { class: 'actions-serveur' },
+          m.active
+            ? el('button', { class: 'bouton', texte: 'Bloquer', onclick: () => confirm('Bloquer le ' + m.nom + ' de ' + nomServeur(nom) + ' ? Le serveur redémarre.') && agir(m.id, 'desactiver') })
+            : el('button', { class: 'bouton principal', texte: 'Débloquer', onclick: () => confirm('Débloquer le ' + m.nom + ' de ' + nomServeur(nom) + ' ? Le serveur redémarre.') && agir(m.id, 'activer') }),
+          el('button', { class: 'bouton danger', texte: 'Réinitialiser', onclick: () => {
+            const c = prompt('Réinitialiser le ' + m.nom + ' de ' + nomServeur(nom) + ' : le serveur s\'arrête environ une minute et l\'ancien monde est mis de côté.\nTape « ' + nom + ' » pour confirmer.');
+            if (c === nom) agir(m.id, 'reinitialiser', { confirmation: c });
+            else if (c !== null) note('Confirmation incorrecte : rien n\'a été fait', 'erreur');
+          } })) : null)));
+      $('#liste-retires').replaceChildren(...(d.retires.length ? d.retires.map((r) => el('div', { class: 'carte element' },
+        el('strong', { texte: r.nom }),
+        el('span', { class: 'discret', texte: octets(r.taille) + ' · ' + date(r.date) }),
+        el('span', { class: 'actions-serveur' },
+          el('button', { class: 'bouton danger', texte: 'Supprimer', onclick: async () => {
+            if (!confirm('Supprimer définitivement ' + r.nom + ' ?')) return;
+            try { await api(base + 'retires/' + encodeURIComponent(r.nom), { methode: 'DELETE' }); chargerMondes(); } catch (e) { echec(e); }
+          } })))) : [el('p', { class: 'discret', texte: 'Aucun.' })]));
+    } catch (e) { echec(e); }
+  }
+  $('#serveur-mondes').addEventListener('change', () => chargerMondes());
+
   async function envoyerFichiers(fichiers) {
     const nom = $('#serveur-fichiers').value;
     const genre = $('#genre-fichiers').value;
@@ -487,7 +541,9 @@
 
   // Le tableau de bord se rafraîchit tout seul.
   setInterval(() => {
-    if (!document.hidden && !$('#app').hidden && etat.onglet === 'tableau') chargerTableau();
+    if (document.hidden || $('#app').hidden) return;
+    if (etat.onglet === 'tableau') chargerTableau();
+    if (etat.onglet === 'mondes') chargerMondes(true);   // état réel : ouvert/bloqué, keepInventory
   }, 10000);
 
   // --- Démarrage ------------------------------------------------------------------------

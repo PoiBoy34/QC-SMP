@@ -32,6 +32,8 @@ Usage : ./outils.sh <commande>
                            (pour changer de compte, ou si le code a expiré)
   redemarrer [serveur]     redémarre un serveur, ou tout le réseau sans argument
   maj                      met à jour images, Paper, Geyser et plugins (redémarre tout)
+  maj-bedrock              applique tout de suite les mises à jour Geyser / Floodgate / Xbox
+                           (sinon automatique, toutes les 15 minutes)
   sauvegarde               lance une sauvegarde maintenant
   snapshot [nom]           instantané Proxmox de la VM (avant un tournage)
   snapshots                liste les instantanés
@@ -177,6 +179,9 @@ print(ligne)' "$edition" || echo "$edition : mcsrvstat.us ne répond pas"
     compose pull
     compose up -d --remove-orphans
     compose restart ;;
+  maj-bedrock)
+    info "Vérification des mises à jour Bedrock (le proxy redémarre s'il y a du nouveau)"
+    vm "sudo /opt/minecraft/bin/maj-bedrock.sh --maintenant" ;;
   sauvegarde)
     vm "sudo /opt/minecraft/bin/sauvegarde.sh" ;;
   snapshot)

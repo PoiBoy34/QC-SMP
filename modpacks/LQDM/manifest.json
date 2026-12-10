@@ -7,14 +7,14 @@
       "sha1": "63d51781b2c87e3b4b4ca98a133db8c98d3f2afb"
     },
     {
-      "name": "entity_model_features-3.3.15-26.3-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/nFpkhGzf/entity_model_features-3.3.15-26.3-fabric.jar",
-      "sha1": "119998973307a177bfcd78a1c64ec523e372bd07"
+      "name": "entity_model_features-3.3.16-26.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/GVxY2L5M/entity_model_features-3.3.16-26.3-fabric.jar",
+      "sha1": "66860286e2e3a87e684734d238449401b68e4423"
     },
     {
-      "name": "entity_texture_features-7.2.8-26.3-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/tQx5oshc/entity_texture_features-7.2.8-26.3-fabric.jar",
-      "sha1": "6768605286eb7f6719702dacf3390a838d20f141"
+      "name": "entity_texture_features-7.2.9-26.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/vkh5x5qi/entity_texture_features-7.2.9-26.3-fabric.jar",
+      "sha1": "8b7ee448cbc708fc23eec9b1dca90d5fd71b2c64"
     },
     {
       "name": "fabric-api-0.165.0+26.3.jar",
@@ -32,6 +32,16 @@
       "sha1": "fa03640ba1e4ef2f7ae3619c6373a06e46d0ba2c"
     },
     {
+      "name": "jei-26.3-fabric-31.24.0.132.jar",
+      "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/s5IfQyC6/jei-26.3-fabric-31.24.0.132.jar",
+      "sha1": "2814c6bda97cff252138e17a25e8d08554de434d"
+    },
+    {
+      "name": "mezz_config-26.3-fabric-0.7.3.jar",
+      "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/OHxIqd3B/mezz_config-26.3-fabric-0.7.3.jar",
+      "sha1": "cecbdeaeee017ec935fae163a37bad6bbe5ee17b"
+    },
+    {
       "name": "modmenu-21.0.0.jar",
       "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/kyy7dbrZ/modmenu-21.0.0.jar",
       "sha1": "66ec40f1cd0c037ddca2b5fc6b4b976d479c18e8"
@@ -40,6 +50,11 @@
       "name": "placeholder-api-3.2.0+26.3.jar",
       "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/lXytLqWj/placeholder-api-3.2.0%2B26.3.jar",
       "sha1": "4c455faa6333dbaef72cedbb91fe4a2a03176741"
+    },
+    {
+      "name": "voicechat-fabric-2.6.27+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/x9jLR94Q/voicechat-fabric-2.6.27%2B26.3.jar",
+      "sha1": "23442735927fe3839650196c0656eb82b0322d87"
     },
     {
       "name": "sodium-fabric-0.9.2+mc26.3.jar",

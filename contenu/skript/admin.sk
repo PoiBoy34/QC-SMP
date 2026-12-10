@@ -1,0 +1,292 @@
+# Outils de modération et d'administration (tous les serveurs Paper).
+# Rôles (LuckPerms, base partagée par tout le réseau, créés par ./deploy.sh) :
+#   modo  (lqdm.modo)  : /vanish, /invsee, /freeze, /sc, /lag, /topluck, /ec <joueur>,
+#                        alertes xray, CoreProtect en lecture (/co inspect, /co lookup)
+#   admin (lqdm.admin) : tout ce que fait modo, plus /fly, /god, /heal, /topluck reset,
+#                        CoreProtect /co rollback. Les op ont tout.
+# Donner un rôle : config.yml (moderateurs, administrateurs) puis ./deploy.sh --tags serveur,
+# ou dans une console : lp user Pseudo parent add modo
+# Tout marche pour les joueurs Bedrock (rien ne dépend du client).
+
+# --- /vanish : invisible pour les joueurs (pas pour les autres modos) -----------------------------
+
+function cacherVanish(p: player):
+	loop all players:
+		loop-player is not {_p}
+		loop-player doesn't have permission "lqdm.modo"
+		hide {_p} from loop-player
+
+command /vanish:
+	aliases: v
+	permission: lqdm.modo
+	executable by: players
+	trigger:
+		if {lqdm::vanish::%uuid of player%} is set:
+			delete {lqdm::vanish::%uuid of player%}
+			reveal player to all players
+			send "§a[Vanish] §fTu es de nouveau §avisible§f."
+			broadcast "§e%player% a rejoint la partie"
+		else:
+			set {lqdm::vanish::%uuid of player%} to true
+			cacherVanish(player)
+			send "§a[Vanish] §fTu es §cinvisible§f pour les joueurs (les modos te voient). Les mobs t'ignorent, tu ne ramasses rien."
+			broadcast "§e%player% a quitté la partie"
+
+on join:
+	# Un modo en vanish reste caché en arrivant, sans message d'arrivée
+	if {lqdm::vanish::%uuid of player%} is set:
+		set join message to ""
+		cacherVanish(player)
+		send "§a[Vanish] §fTu es toujours §cinvisible§f (/vanish pour réapparaître)." to player
+	# Les joueurs qui arrivent ne voient pas les modos en vanish
+	player doesn't have permission "lqdm.modo"
+	loop all players:
+		{lqdm::vanish::%uuid of loop-player%} is set
+		hide loop-player from player
+
+on quit:
+	{lqdm::vanish::%uuid of player%} is set
+	set quit message to ""
+
+on pickup:
+	{lqdm::vanish::%uuid of player%} is set
+	cancel event
+
+on target:
+	target is a player
+	{lqdm::vanish::%uuid of target%} is set
+	cancel event
+
+# --- /invsee, /freeze, /sc -----------------------------------------------------------------------
+
+command /invsee <player>:
+	permission: lqdm.modo
+	executable by: players
+	trigger:
+		open (inventory of arg-1) to player
+		send "§7[Modo] Inventaire de §f%arg-1%§7 (le coffre de l'Ender : /ec %arg-1%)"
+
+command /freeze <player>:
+	aliases: geler
+	permission: lqdm.modo
+	trigger:
+		if {lqdm::gel::%uuid of arg-1%} is set:
+			delete {lqdm::gel::%uuid of arg-1%}
+			send "§a[Modo] §f%arg-1% est dégelé."
+			send "§aTu peux bouger de nouveau." to arg-1
+		else:
+			set {lqdm::gel::%uuid of arg-1%} to true
+			send "§a[Modo] §f%arg-1% est gelé."
+			send title "§bTu es gelé par un modérateur" with subtitle "§fRegarde le tchat" to arg-1 for 5 seconds
+
+on player move:
+	{lqdm::gel::%uuid of player%} is set
+	cancel event
+
+on command:
+	sender is a player
+	{lqdm::gel::%uuid of player%} is set
+	player doesn't have permission "lqdm.modo"
+	cancel event
+	send "§bTu es gelé : attends un modérateur." to player
+
+command /sc <text>:
+	aliases: staffchat
+	permission: lqdm.modo
+	trigger:
+		loop all players:
+			loop-player has permission "lqdm.modo"
+			send "§d[Staff] §f%sender%§7 : §f%arg-1%" to loop-player
+		send "[Staff] %sender% : %arg-1%" to console
+
+# --- Commandes d'admin --------------------------------------------------------------------------
+
+command /fly [<player>]:
+	permission: lqdm.admin
+	trigger:
+		set {_p} to arg-1 ? player
+		if {_p} is not set:
+			send "§cDonne un joueur : /fly Pseudo"
+			stop
+		if {_p} can fly:
+			set fly mode of {_p} to false
+			send "§a[Admin] §fVol désactivé pour %{_p}%."
+		else:
+			set fly mode of {_p} to true
+			send "§a[Admin] §fVol activé pour %{_p}%."
+
+command /god [<player>]:
+	permission: lqdm.admin
+	trigger:
+		set {_p} to arg-1 ? player
+		if {lqdm::dieu::%uuid of {_p}%} is set:
+			delete {lqdm::dieu::%uuid of {_p}%}
+			send "§a[Admin] §fMode dieu désactivé pour %{_p}%."
+		else:
+			set {lqdm::dieu::%uuid of {_p}%} to true
+			send "§a[Admin] §fMode dieu activé pour %{_p}%."
+
+on damage of player:
+	{lqdm::dieu::%uuid of victim%} is set
+	cancel event
+
+command /heal [<player>]:
+	permission: lqdm.admin
+	trigger:
+		set {_p} to arg-1 ? player
+		heal {_p}
+		set food level of {_p} to 20
+		extinguish {_p}
+		send "§a[Admin] §f%{_p}% est soigné."
+
+# --- Lag : voir et nettoyer -----------------------------------------------------------------------
+
+command /lag:
+	permission: lqdm.modo
+	trigger:
+		send "§6--- Lag ---"
+		loop all worlds:
+			send "§f%loop-world% §7: %size of all entities in loop-world% entités, %size of all dropped items in loop-world% items au sol, %size of all players in loop-world% joueur(s)"
+		send "§7Prochain nettoyage si plus de 600 items au sol. TPS et profil : §f/spark tps§7, §f/spark profiler start --timeout 60"
+
+# Nettoyage automatique : seulement s'il y a trop d'items au sol, avec 30 s d'avertissement.
+# Les items nommés (au cas où) et les joueurs ne sont jamais touchés. Les flèches plantées partent aussi.
+every 5 minutes:
+	set {_items} to 0
+	loop all worlds:
+		add size of all dropped items in loop-world to {_items}
+	{_items} > 600
+	broadcast "§6[LQDM] §eTrop d'objets au sol (%{_items}%) : nettoyage dans 30 secondes. Ramasse ce qui compte !"
+	wait 30 seconds
+	execute console command "kill @e[type=minecraft:item,nbt=!{Item:{components:{""minecraft:custom_name"":{}}}}]"
+	execute console command "kill @e[type=minecraft:arrow,nbt={inGround:1b}]"
+	execute console command "kill @e[type=minecraft:experience_orb]"
+	broadcast "§6[LQDM] §aNettoyage fait : le serveur respire."
+
+command /clearlag:
+	permission: lqdm.admin
+	trigger:
+		execute console command "kill @e[type=minecraft:item]"
+		execute console command "kill @e[type=minecraft:arrow,nbt={inGround:1b}]"
+		execute console command "kill @e[type=minecraft:experience_orb]"
+		send "§a[Admin] §fItems au sol, flèches plantées et orbes d'XP retirés."
+
+# --- Xray : /topluck (menu) et alertes --------------------------------------------------------
+# Compte ce que chacun mine en survie : les blocs de pierre (pierre, ardoise des abîmes, tuf,
+# granite, diorite, andésite, netherrack) et les minerais. /topluck ouvre un menu : une tête par
+# joueur connecté, avec le % de chaque minerai par rapport à la pierre minée, du plus chanceux
+# au moins chanceux. Clic sur une tête : téléportation au joueur (passe en /vanish avant !).
+# Repères (diamant) : un mineur normal est autour de 0,1 à 0,3 % ; au-dessus de 0,8 % c'est suspect.
+# Preuves : /co inspect, /co lookup user:Pseudo action:-block radius:#global time:1d (CoreProtect).
+
+on break:
+	gamemode of player is survival
+	set {_u} to uuid of player
+	if event-block is stone, deepslate, tuff, granite, diorite, andesite or netherrack:
+		add 1 to {lqdm::luck::%{_u}%::pierre}
+		stop
+	if event-block is diamond ore or deepslate diamond ore:
+		set {_m} to "diamant"
+	else if event-block is ancient debris:
+		set {_m} to "debris"
+	else if event-block is emerald ore or deepslate emerald ore:
+		set {_m} to "emeraude"
+	else if event-block is gold ore, deepslate gold ore or nether gold ore:
+		set {_m} to "or"
+	else if event-block is iron ore or deepslate iron ore:
+		set {_m} to "fer"
+	else:
+		stop
+	add 1 to {lqdm::luck::%{_u}%::%{_m}%}
+	{_m} is "diamant" or "debris"
+	# Alerte : 10 diamants ou débris antiques en 10 minutes
+	add now to {lqdm::xray::%{_u}%::*}
+	loop {lqdm::xray::%{_u}%::*}:
+		difference between loop-value and now is more than 10 minutes
+		delete {lqdm::xray::%{_u}%::%loop-index%}
+	size of {lqdm::xray::%{_u}%::*} >= 10
+	delete {lqdm::xray::%{_u}%::*}
+	loop all players:
+		loop-player has permission "lqdm.modo"
+		send "§c[Anti-xray] §f%player%§c mine beaucoup de diamants ou de débris (10 en 10 min) en %rounded x-coordinate of player%, %rounded y-coordinate of player%, %rounded z-coordinate of player%. Vérifie : /topluck, /co inspect" to loop-player
+	send "[Anti-xray] %player% : 10 diamants ou débris en 10 min" to console
+
+# % d'un minerai pour un joueur (2 décimales), par rapport à la pierre minée
+function pourcentLuck(u: text, m: text) :: number:
+	set {_p} to {lqdm::luck::%{_u}%::pierre} ? 0
+	{_p} > 0
+	return rounded (({lqdm::luck::%{_u}%::%{_m}%} ? 0) * 10000 / {_p}) / 100
+
+command /topluck [<text>]:
+	permission: lqdm.modo
+	executable by: players
+	trigger:
+		if arg-1 is "reset":
+			if player doesn't have permission "lqdm.admin":
+				send "§cSeuls les admins remettent les compteurs à zéro."
+				stop
+			delete {lqdm::luck::*}
+			send "§a[Modo] §fCompteurs du /topluck remis à zéro."
+			stop
+		# Tri : pourcentage de diamant (puis débris) du plus haut au plus bas
+		loop all players:
+			set {_u} to uuid of loop-player
+			set {_par::%{_u}%} to loop-player
+			set {_score::%{_u}%} to (pourcentLuck({_u}, "diamant") ? 0) + 2 * (pourcentLuck({_u}, "debris") ? 0) + 0.000001 * ({lqdm::luck::%{_u}%::pierre} ? 0)
+		set {_tries::*} to sorted indices of {_score::*} in descending order
+		set {_menu} to chest inventory with 6 rows named "§6Top luck §8(joueurs connectés)"
+		delete {lqdm::topluck::%uuid of player%::*}
+		loop {_tries::*}:
+			loop-iteration <= 45
+			set {_u} to loop-value
+			set {_j} to {_par::%{_u}%}
+			set {_d} to pourcentLuck({_u}, "diamant") ? 0
+			set {_db} to pourcentLuck({_u}, "debris") ? 0
+			set {_em} to pourcentLuck({_u}, "emeraude") ? 0
+			set {_or} to pourcentLuck({_u}, "or") ? 0
+			set {_fe} to pourcentLuck({_u}, "fer") ? 0
+			set {_c} to "§a"
+			if {_d} >= 0.8:
+				set {_c} to "§c"
+			else if {_d} >= 0.4:
+				set {_c} to "§e"
+			set {_tete} to skull of {_j}
+			set {_slot} to loop-iteration - 1
+			set slot {_slot} of {_menu} to {_tete} named "%{_c}%§l%{_j}%" with lore "§7Pierre minée : §f%{lqdm::luck::%{_u}%::pierre} ? 0%", "%{_c}%Diamant : %{_d}% %% §7(%{lqdm::luck::%{_u}%::diamant} ? 0%)", "§6Débris antiques : %{_db}% %% §7(%{lqdm::luck::%{_u}%::debris} ? 0%)", "§aÉmeraude : %{_em}% %% §7(%{lqdm::luck::%{_u}%::emeraude} ? 0%)", "§eOr : %{_or}% %% §7(%{lqdm::luck::%{_u}%::or} ? 0%)", "§fFer : %{_fe}% %% §7(%{lqdm::luck::%{_u}%::fer} ? 0%)", "" and "§8Clic : se téléporter au joueur"
+			set {lqdm::topluck::%uuid of player%::%{_slot}%} to {_j}
+		set slot 49 of {_menu} to paper named "§6Comment lire" with lore "§7%% = minerais / pierre minée", "§aVert §7: normal (diamant < 0,4 %%)", "§eJaune §7: à surveiller", "§cRouge §7: suspect (diamant ≥ 0,8 %%)" and "§7Preuves : /co inspect"
+		open {_menu} to player
+
+on inventory click:
+	{lqdm::topluck::%uuid of player%::*} is set
+	name of event-inventory contains "Top luck"
+	cancel event
+	set {_j} to {lqdm::topluck::%uuid of player%::%index of event-slot%}
+	{_j} is set
+	close player's inventory
+	if {_j} is online:
+		teleport player to {_j}
+		send "§a[Modo] §fTéléporté à %{_j}%. Pense au /vanish." to player
+	else:
+		send "§c%{_j}% n'est plus connecté." to player
+
+on inventory close:
+	delete {lqdm::topluck::%uuid of player%::*}
+
+# --- Protections de base : anti-spam du tchat ----------------------------------------------------
+
+on chat:
+	player doesn't have permission "lqdm.modo"
+	set {_u} to uuid of player
+	if {lqdm::chat::%{_u}%::temps} is set:
+		if difference between {lqdm::chat::%{_u}%::temps} and now is less than 1 second:
+			cancel event
+			send "§cDoucement : un message par seconde." to player
+			stop
+		if {lqdm::chat::%{_u}%::dernier} is message:
+			if difference between {lqdm::chat::%{_u}%::temps} and now is less than 10 seconds:
+				cancel event
+				send "§cTu viens d'envoyer ce message." to player
+				stop
+	set {lqdm::chat::%{_u}%::temps} to now
+	set {lqdm::chat::%{_u}%::dernier} to message

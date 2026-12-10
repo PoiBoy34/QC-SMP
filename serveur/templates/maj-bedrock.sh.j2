@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# Mises à jour Bedrock automatiques (mc-maj-bedrock.timer, toutes les 15 minutes).
+#
+# Quand Bedrock sort une nouvelle version, les consoles et téléphones mis à jour ne peuvent
+# plus entrer tant que Geyser n'a pas suivi. Ce script compare Geyser, Floodgate et
+# MCXboxBroadcast aux dernières versions publiées (empreinte SHA-256) et, s'il y a du nouveau :
+#   1. télécharge et vérifie les fichiers, sans toucher au proxy qui tourne ;
+#   2. redémarre le proxy (environ 40 s) :
+#        - tout de suite si personne n'est connecté ;
+#        - avec un avertissement 2 minutes avant si des joueurs Bedrock sont refusés parce que
+#          leur version est plus récente que celle de Geyser (urgent) ;
+#        - sinon dès que le serveur est vide, au plus tard 1 h après, ou entre 4 h et 6 h ;
+#   3. vérifie que Geyser redémarre ; sinon remet l'ancienne version et redémarre encore.
+# Forcer : sudo {{ base }}/bin/maj-bedrock.sh --maintenant   (ou ./outils.sh maj-bedrock)
+set -uo pipefail
+cd {{ base }} || exit 1
+exec 9>/run/lqdm-proxy.lock
+flock -w 600 9 || { echo "proxy occupé (autre maintenance) : prochain passage"; exit 0; }
+
+ETAT={{ base }}/maj-bedrock
+ANCIEN=$ETAT/ancien
+mkdir -p "$ANCIEN"
+PLUGINS={{ base }}/proxy/plugins
+MAINTENANT=0; [[ ${1:-} == --maintenant ]] && MAINTENANT=1
+
+log() { echo "$*"; }
+sha() { sha256sum "$1" 2>/dev/null | cut -d' ' -f1; }
+
+# nom | fichier installé | URL de téléchargement | empreinte attendue (calculée plus bas)
+declare -A FICHIER URL ATTENDU
+FICHIER[geyser]=$PLUGINS/Geyser-Velocity.jar
+URL[geyser]="{{ url_geyser_velocity }}"
+FICHIER[floodgate]=$PLUGINS/floodgate-velocity.jar
+URL[floodgate]="{{ url_floodgate_velocity }}"
+{% if xbox_broadcast | bool %}
+FICHIER[mcxboxbroadcast]=$PLUGINS/Geyser-Velocity/extensions/MCXboxBroadcastExtension.jar
+URL[mcxboxbroadcast]="{{ url_mcxboxbroadcast }}"
+{% endif %}
+
+geysermc_sha() {   # $1 = geyser | floodgate
+  curl -fsSL --max-time 20 "https://download.geysermc.org/v2/projects/$1/versions/latest/builds/latest" \
+    | python3 -c 'import json,sys; print(json.load(sys.stdin)["downloads"]["velocity"]["sha256"])' 2>/dev/null
+}
+ATTENDU[geyser]=$(geysermc_sha geyser)
+ATTENDU[floodgate]=$(geysermc_sha floodgate)
+if [[ -n ${FICHIER[mcxboxbroadcast]:-} ]]; then
+  ATTENDU[mcxboxbroadcast]=$(curl -fsSL --max-time 20 https://api.github.com/repos/MCXboxBroadcast/Broadcaster/releases/latest \
+    | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(a["digest"].split(":")[1] for a in d["assets"] if a["name"]=="MCXboxBroadcastExtension.jar"))' 2>/dev/null)
+fi
+
+# --- 1. Télécharger ce qui a changé ------------------------------------------------------
+nouveaux=()
+for nom in "${!FICHIER[@]}"; do
+  attendu=${ATTENDU[$nom]:-}
+  [[ $attendu =~ ^[0-9a-f]{64}$ ]] || { log "$nom : version en ligne inconnue (API injoignable ?)"; continue; }
+  [[ $(sha "${FICHIER[$nom]}") == "$attendu" ]] && continue
+  grep -qx "$attendu" "$ETAT/refusees" 2>/dev/null && continue   # cette version a déjà échoué
+  temp="${FICHIER[$nom]}.nouveau"
+  if ! curl -fsSL --max-time 600 -o "$temp" "${URL[$nom]}" || [[ $(sha "$temp") != "$attendu" ]]; then
+    log "$nom : téléchargement raté ou empreinte fausse, on réessaiera"
+    rm -f "$temp"; continue
+  fi
+  [[ -f ${FICHIER[$nom]} ]] && cp -p "${FICHIER[$nom]}" "$ANCIEN/$(basename "${FICHIER[$nom]}")"
+  chown {{ uid_mc }}:{{ uid_mc }} "$temp"; chmod 0644 "$temp"
+  mv -f "$temp" "${FICHIER[$nom]}"    # le proxy qui tourne garde l'ancien fichier ouvert
+  nouveaux+=("$nom")
+  log "$nom : nouvelle version prête"
+done
+if [[ -n "${nouveaux[*]:-}" ]]; then
+  date +%s >"$ETAT/en-attente"
+  printf '%s\n' "${nouveaux[@]}" >>"$ETAT/a-appliquer"
+fi
+[[ -f $ETAT/en-attente ]] || { (( MAINTENANT )) || exit 0; }
+
+# --- 2. Quand redémarrer ? -------------------------------------------------------------------
+joueurs=$(docker exec mc-proxy rcon-cli glist 2>/dev/null | grep -o -E '^[0-9]+' | head -1)
+joueurs=${joueurs:-0}
+attente=$(( $(date +%s) - $(cat "$ETAT/en-attente" 2>/dev/null || date +%s) ))
+heure=$((10#$(date +%H)))
+# Bedrock refusé pour version trop récente : message « outdated » de Geyser dans le journal
+urgent=$(docker logs --since 20m mc-proxy 2>&1 | grep -c -i -E 'outdated|unsupported (bedrock|protocol)' || true)
+
+if (( MAINTENANT || joueurs == 0 || heure >= 4 && heure < 6 )); then
+  avertir=0
+elif (( urgent > 0 || attente >= 3600 )); then
+  avertir=1
+else
+  log "Mise à jour prête ($(tr '\n' ' ' <"$ETAT/a-appliquer")) : $joueurs joueur(s) en ligne, redémarrage plus tard"
+  exit 0
+fi
+
+dire() {
+  for s in $(docker ps --format '{{ '{{' }}.Names{{ '}}' }}' | sed -n 's/^mc-//p' | grep -vx -e proxy -e mariadb -e ddns -e limbo); do
+    docker exec "mc-$s" rcon-cli "say $1" >/dev/null 2>&1 || true
+  done
+}
+if (( avertir )); then
+  dire "§eMise à jour pour les joueurs Bedrock : le serveur redémarre dans 2 minutes (environ 1 minute de coupure)."
+  sleep 90
+  dire "§cRedémarrage dans 30 secondes. Reconnecte-toi juste après !"
+  sleep 30
+fi
+
+# --- 3. Redémarrer et vérifier ---------------------------------------------------------------
+demarre_ok() {
+  local debut=$1
+  for _ in $(seq 48); do   # 4 minutes
+    if docker logs --since "$debut" mc-proxy 2>&1 | grep -q 'Started Geyser on'; then return 0; fi
+    sleep 5
+  done
+  return 1
+}
+relancer() {
+  local debut; debut=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  docker compose restart proxy >/dev/null 2>&1 || { docker rm -f mc-proxy >/dev/null 2>&1; docker compose up -d proxy >/dev/null 2>&1; }
+  demarre_ok "$debut"
+}
+
+log "Redémarrage du proxy pour : $(tr '\n' ' ' <"$ETAT/a-appliquer" 2>/dev/null)"
+if relancer; then
+  log "Proxy redémarré, Geyser OK : $(docker logs --since 5m mc-proxy 2>&1 | grep -o 'Loading Geyser version [^ ]*' | tail -1)"
+  rm -f "$ETAT/en-attente" "$ETAT/a-appliquer"
+  exit 0
+fi
+
+log "Geyser ne démarre pas avec la nouvelle version : retour à l'ancienne"
+while read -r nom; do
+  [[ -n $nom ]] || continue
+  sha "${FICHIER[$nom]}" >>"$ETAT/refusees"      # ne plus la reprendre ; une version suivante oui
+  a="$ANCIEN/$(basename "${FICHIER[$nom]}")"
+  # touch : fichier daté d'aujourd'hui, sinon le proxy retéléchargerait la version cassée au démarrage
+  [[ -f $a ]] && cp "$a" "${FICHIER[$nom]}" && touch "${FICHIER[$nom]}"
+done <"$ETAT/a-appliquer"
+rm -f "$ETAT/en-attente" "$ETAT/a-appliquer"
+relancer && log "Ancienne version remise, proxy OK" || log "ERREUR : le proxy ne redémarre pas, voir ./outils.sh logs proxy"
+exit 1

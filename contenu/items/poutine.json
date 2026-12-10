@@ -1,6 +1,22 @@
 {
   "nom": "Poutine",
-  "description": ["Frites, fromage en grains et sauce brune.", "Le vrai repas du Québec."],
-  "nourriture": { "faim": 8, "saturation": 12.8 },
-  "pile_max": 16
+  "description": [
+    "Frites, fromage en grains et sauce brune.",
+    "Le vrai repas du Québec."
+  ],
+  "nourriture": {
+    "faim": 8,
+    "saturation": 12.8
+  },
+  "pile_max": 16,
+  "recette": {
+    "ingredients": [
+      "minecraft:baked_potato",
+      "minecraft:baked_potato",
+      "minecraft:milk_bucket",
+      "minecraft:brown_mushroom",
+      "minecraft:bowl"
+    ],
+    "quantite": 2
+  }
 }

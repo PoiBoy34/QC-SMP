@@ -11,7 +11,35 @@ command /spawn:
 on join:
 	wait 1 tick
 	teleport player to lieuSur(spawn of world "world")
-	set slot 4 of player's inventory to compass named "&9&lMenu LQDM &7(clic droit)"
+	# Le spawn est un lobby : inventaire vide (celui de la survie est sur le serveur SMP,
+	# il n'est pas touché), seulement la boussole du menu.
+	gamemode of player is not creative
+	clear player's inventory
+	donnerBoussole(player)
+
+function donnerBoussole(p: player):
+	set slot 4 of {_p}'s inventory to compass named "&9&lMenu LQDM &7(clic droit)"
+	set {_p}'s current hotbar slot to 4
+
+# La boussole revient toujours (et rien d'autre ne reste) : vérifié toutes les 3 secondes.
+every 3 seconds:
+	loop all players:
+		gamemode of loop-player is not creative
+		uncolored name of slot 4 of loop-player's inventory is not "Menu LQDM (clic droit)"
+		clear loop-player's inventory
+		set slot 4 of loop-player's inventory to compass named "&9&lMenu LQDM &7(clic droit)"
+
+on respawn:
+	wait 1 tick
+	donnerBoussole(player)
+
+on swap hand items:
+	gamemode of player is not creative
+	cancel event
+
+on pickup:
+	gamemode of player is not creative
+	cancel event
 
 on right click:
 	uncolored name of player's tool is "Menu LQDM (clic droit)"
@@ -39,3 +67,29 @@ every second:
 		y-coordinate of loop-player < 70
 		teleport loop-player to lieuSur(spawn of world "world")
 		send action bar "&bOups ! Retour au spawn." to loop-player
+
+# Babillard (outils/ile.py) : un clic droit sur un panneau lance sa commande, d'après son titre
+# (1re ligne). Fait ici plutôt que par le « click_event » du panneau, qui ne marche pas pour
+# Bedrock. Le clic est annulé : personne ne peut modifier le texte (les op en créatif, oui).
+on right click:
+	event-block is set
+	"%type of event-block%" contains "sign"
+	gamemode of player is not creative
+	cancel event
+	set {_titre} to uncolored line 1 of event-block
+	if {_titre} is "Survie":
+		make player execute command "smp"
+	else if {_titre} is "Mini-jeux":
+		make player execute command "games"
+	else if {_titre} is "Règles":
+		make player execute command "rules"
+	else if {_titre} is "Menu":
+		make player execute command "menu"
+	else if {_titre} is "Noël":
+		make player execute command "noel"
+	else if {_titre} is "Spawn":
+		make player execute command "spawn"
+
+on sign change:
+	gamemode of player is not creative
+	cancel event

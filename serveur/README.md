@@ -187,8 +187,11 @@ ton serveur NetBird auto-hébergé (`netbird_url`, https://netbird.mekhorizon.or
 - `--disable-dns` : Proxmox garde la main sur son DNS. `--disable-client-routes` : l'hôte ne
   prend jamais les routes des autres pairs (sortie Internet, etc.). Routage IPv4 seulement,
   pour ne pas couper l'IPv6 automatique de l'hôte.
-- Connexion : clé `netbird_setup_key` dans `secrets.yml` (passée par un fichier effacé tout de
-  suite), ou `./outils.sh netbird` (lien à ouvrir).
+- **Deux routeurs** : l'hôte Proxmox et la VM Minecraft (groupe `routeurs-maison`, route en
+  haute disponibilité). Si l'un tombe, l'accès passe par l'autre.
+- Connexion : **toujours par la clé** `netbird_setup_key` de `secrets.yml` (passée par un fichier
+  effacé tout de suite). Un pair connecté par clé n'expire jamais ; par lien SSO
+  (`./outils.sh netbird`), il expire après 24 h sur ce serveur NetBird : dépannage seulement.
 - Une seule fois, dans le tableau de bord NetBird : la route `192.168.2.0/24` par l'hôte
   (voir le [mini guide](DEPLOIEMENT.md), étape 5).
 - Avec *Masquerade*, la VM voit les connexions arriver de l'IP de l'hôte : le pare-feu de la
@@ -282,6 +285,69 @@ Aperçu (vu du dessus, puis du sud) : `apercu-ile-spawn.png`.
   éteint tant qu'on ne l'allume pas. `./outils.sh snapshot` d'abord (il change les biomes),
   puis `./outils.sh cmd smp "xmas on"` ; en janvier, `./outils.sh cmd smp "xmas off"` remet
   tout comme avant. Les joueurs : `/advent` (calendrier de l'Avent), `/xmasoptout`.
+
+## Toujours debout : gardien et mises à jour Bedrock automatiques
+
+- **Gardien** (`bin/gardien.sh`, toutes les 2 minutes) : relance Docker s'il ne répond plus,
+  recrée un conteneur coincé (« dead » / « created », par ex. après une coupure de courant),
+  redémarre un conteneur « unhealthy » depuis 10 minutes, relance NetBird décroché. Un serveur
+  arrêté exprès (panneau, `./outils.sh`) reste arrêté, même après un `./deploy.sh` (pour le relancer : panneau, Démarrer). Journal : `journalctl -u mc-gardien`.
+- **Mises à jour Bedrock** (`bin/maj-bedrock.sh`, toutes les 15 minutes) : quand Geyser,
+  Floodgate ou MCXboxBroadcast sortent une nouvelle version (une nouvelle version de Bedrock
+  bloque les consoles à jour tant que Geyser n'a pas suivi), elle est téléchargée et vérifiée
+  (SHA-256), puis le proxy redémarre : tout de suite si personne n'est connecté ; sinon avec un
+  avertissement 2 minutes avant, dès que des joueurs Bedrock sont refusés, et au plus tard 1 h
+  après. Si Geyser ne redémarre pas, l'ancienne version revient toute seule (et la version
+  fautive n'est plus reprise). Forcer : `./outils.sh maj-bedrock`. Journal : `journalctl -u mc-maj-bedrock`.
+- **Mondes** (panneau, onglet *Mondes*) : Nether et End de chaque serveur, activer, désactiver,
+  réinitialiser. L'ancien monde va dans `/opt/minecraft/mondes-retires/` (jamais effacé seul).
+  Case « Garder l'inventaire à la mort » (keepInventory) par monde : par exemple seulement
+  dans le End. Immédiat, sans redémarrage.
+
+## Modération, lag et protections
+
+Rôles LuckPerms (tout le réseau) : `moderateurs` et `administrateurs` dans `config.yml`, puis
+`./deploy.sh --tags serveur`. Commandes (`contenu/skript/admin.sk`, Java et Bedrock) :
+
+| Rôle | Commandes |
+|---|---|
+| modo | `/vanish` (`/v`), `/invsee Pseudo`, `/ec Pseudo`, `/freeze Pseudo`, `/sc message` (tchat staff), `/lag`, `/topluck`, alertes anti-xray, `/co inspect`, `/co lookup` |
+| admin | tout ce que fait modo, plus `/fly`, `/god`, `/heal`, `/clearlag`, `/topluck reset`, `/co rollback`, `/spark` |
+
+- **Anti-xray** : celui de Paper sur le SMP (les minerais enfouis sont cachés : un pack xray ne
+  voit rien). En plus, alerte aux modos quand quelqu'un mine 10 diamants ou débris antiques en
+  10 minutes, et `/topluck` classe les joueurs (minerais rares pour 1000 blocs de pierre).
+- **Lag** : `/lag` (entités par monde), `/spark tps`, `/spark profiler`. Nettoyage automatique
+  toutes les 5 minutes s'il y a plus de 600 items au sol (30 s d'avertissement), et limites de
+  flèches / orbes d'XP gardées par chunk.
+- **Protections** : spawn intouchable (WorldGuard), CoreProtect (qui a cassé quoi, retour en
+  arrière), anti-spam du tchat (1 message par seconde, pas deux fois le même en 10 s).
+
+## Vocal de proximité
+
+Deux systèmes, parce que Bedrock n'accepte aucun mod qui touche au micro :
+
+- **Simple Voice Chat** (dans le jeu, Java avec le modpack) : plugin sur le proxy et les serveurs
+  Paper, mod dans `modpacks/LQDM/mods.txt`. Le proxy écoute en **UDP 25565** (même numéro que
+  Java) : sur le routeur, la règle 25565 doit être en TCP **et** UDP. Chaque serveur Paper a son
+  port interne (port du serveur − 1000 : spawn 24566, smp 24567), sur 127.0.0.1 seulement.
+- **OpenAudioMc** (navigateur, `/audio`, Java et Bedrock) : passe par le nuage d'OpenAudioMc,
+  aucun port. À lier une fois à un compte : `/openaudio setup` (en jeu, op) donne le lien vers
+  leur tableau de bord ; y activer le vocal.
+
+Les deux ne se mélangent pas : un joueur sur Simple Voice Chat n'entend pas ceux de `/audio`.
+
+## Noël sur le SMP (jusqu'au 6 janvier)
+
+- `/ec` : son coffre de l'Ender de n'importe où (tout le temps, pas seulement à Noël).
+- **Boss** la nuit, rarement, près d'un joueur : **Krampus** (chaînes, diablotins) et **le Roi
+  de l'Hiver** (gel, soldats de glace). Butin : diamants, netherite, tourtières. `/noelboss krampus|roi` (op).
+- **Elfes** : une canne en bonbon (clic droit) = une bénédiction (minage rapide, vitesse,
+  vision nocturne, chance, rabais...), parfois une farce. Tuer un elfe : malédiction de Noël.
+- **Wichtel** : leurs coups jouent des tours (faim, nausée, lacets attachés...), mais ils
+  cachent parfois émeraudes et trésors.
+- **Le End** (tout le temps) : endermen du Néant, Gardes du Dragon à mi-vie, et le **Gardien du
+  Néant** à la mort du dragon (totem, netherite). Le End se ferme / se réinitialise dans le panneau.
 
 ## Discord : tchat relié au jeu
 

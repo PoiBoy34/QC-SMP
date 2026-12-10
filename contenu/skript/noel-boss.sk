@@ -1,0 +1,184 @@
+# Noël, partie 2 (SMP seulement) : boss de Noël, lutins plus utiles. À retirer après le
+# 6 janvier, avec noel.sk (serveur/tasks/minecraft.yml, « scripts à installer selon le serveur »).
+# Tout est vanilla côté joueur (mobs, effets, items) : marche pareil sur Java et Bedrock.
+#
+# BOSS (la nuit, rarement, près d'un joueur en survie ; un seul à la fois) :
+#  - Krampus : squelette wither géant à la hache. Ralentit (chaînes) et appelle des diablotins.
+#  - Le Roi de l'Hiver : vagabond (stray) géant. Gèle (lenteur, fatigue) et appelle des soldats de glace.
+#  Butin : diamants, débris de netherite, pomme d'or enchantée (parfois), tourtière, beaucoup d'XP.
+#  Admin : /noelboss krampus|roi (fait apparaître le boss sur soi, pour un événement).
+#
+# ELFES (allays du plugin, « XMAS_ELF ») : donne-leur une canne en bonbon (clic droit) pour
+#  une bénédiction au hasard (5 minutes entre deux). Parfois l'elfe est grognon. Tuer un elfe
+#  attire la malédiction de Noël.
+# WICHTEL (bébés zombies du plugin, « XMAS_WICHTEL ») : leurs coups jouent des tours (faim,
+#  nausée, lenteur...), mais les tuer rapporte parfois émeraudes et cadeaux.
+
+# Effet à un niveau précis (Skript 2.17 n'a pas « of tier ») : commande vanilla, par UUID
+# (marche aussi pour les pseudos Bedrock, qui commencent par un point).
+function effetLQDM(e: entity, effet: text, secondes: integer, niveau: integer):
+	execute console command "effect give %uuid of {_e}% minecraft:%{_effet}% %{_secondes}% %{_niveau} - 1%"
+
+# --- Boss ----------------------------------------------------------------------------------------
+
+function invoquerBossNoel(joueur: player, boss: text):
+	if {_boss} is "krampus":
+		execute console command "execute at %{_joueur}% run summon minecraft:wither_skeleton ~ ~ ~ {CustomName:{text:""Krampus"",color:""dark_red"",bold:1b},CustomNameVisible:1b,PersistenceRequired:1b,Tags:[""LQDM_BOSS"",""LQDM_KRAMPUS""],Health:300f,attributes:[{id:""minecraft:max_health"",base:300d},{id:""minecraft:scale"",base:1.4d},{id:""minecraft:attack_damage"",base:12d},{id:""minecraft:movement_speed"",base:0.3d},{id:""minecraft:knockback_resistance"",base:0.8d},{id:""minecraft:follow_range"",base:48d}],equipment:{mainhand:{id:""minecraft:netherite_axe"",count:1},head:{id:""minecraft:carved_pumpkin"",count:1}},drop_chances:{mainhand:0f,head:0f}}"
+		broadcast "&4&l[Noël] &cKrampus surgit près de &f%{_joueur}%&c ! Unissez-vous pour le vaincre."
+	else:
+		execute console command "execute at %{_joueur}% run summon minecraft:stray ~ ~ ~ {CustomName:{text:""Le Roi de l'Hiver"",color:""aqua"",bold:1b},CustomNameVisible:1b,PersistenceRequired:1b,Tags:[""LQDM_BOSS"",""LQDM_ROI_HIVER""],Health:250f,attributes:[{id:""minecraft:max_health"",base:250d},{id:""minecraft:scale"",base:1.8d},{id:""minecraft:attack_damage"",base:8d},{id:""minecraft:movement_speed"",base:0.28d},{id:""minecraft:knockback_resistance"",base:0.6d},{id:""minecraft:follow_range"",base:48d}],equipment:{mainhand:{id:""minecraft:bow"",count:1},head:{id:""minecraft:diamond_helmet"",count:1},chest:{id:""minecraft:diamond_chestplate"",count:1}},drop_chances:{mainhand:0f,head:0f,chest:0f}}"
+		broadcast "&b&l[Noël] &3Le Roi de l'Hiver descend sur &f%{_joueur}%&3 ! Le froid se lève..."
+	set {lqdm::boss::depuis} to now
+	play sound "entity.wither.spawn" with volume 0.6 to {_joueur}
+
+# Au plus un boss à la fois. Après 40 minutes sans mort (boss parti dans des chunks déchargés),
+# un autre peut venir.
+function bossNoelActif() :: boolean:
+	{lqdm::boss::depuis} is set
+	difference between {lqdm::boss::depuis} and now is less than 40 minutes
+	return true
+
+every 10 minutes:
+	bossNoelActif() is not true
+	loop all players:
+		gamemode of loop-player is survival
+		"%environment of world of loop-player%" is "normal"
+		time in world of loop-player is between 18:30 and 5:30
+		chance of 4%:
+			if a random integer between 1 and 2 is 1:
+				invoquerBossNoel(loop-player, "krampus")
+			else:
+				invoquerBossNoel(loop-player, "roi")
+			stop
+
+# Pouvoirs : seulement quand un boss est là (sinon rien ne tourne)
+every 3 seconds:
+	bossNoelActif() is true
+	chance of 30%:
+		execute console command "execute as @e[tag=LQDM_KRAMPUS] at @s run effect give @a[distance=..8,gamemode=survival] minecraft:slowness 3 1"
+	chance of 12%:
+		execute console command "execute as @e[tag=LQDM_KRAMPUS] at @s if entity @a[distance=..20,gamemode=survival] run summon minecraft:zombie ~1 ~ ~1 {IsBaby:1b,CustomName:{text:""Diablotin de Krampus"",color:""red""},Tags:[""LQDM_SBIRE""],equipment:{head:{id:""minecraft:red_stained_glass"",count:1}},drop_chances:{head:0f}}"
+	chance of 30%:
+		execute console command "execute as @e[tag=LQDM_ROI_HIVER] at @s run effect give @a[distance=..10,gamemode=survival] minecraft:slowness 2 2"
+		execute console command "execute as @e[tag=LQDM_ROI_HIVER] at @s run effect give @a[distance=..10,gamemode=survival] minecraft:mining_fatigue 4 1"
+	chance of 12%:
+		execute console command "execute as @e[tag=LQDM_ROI_HIVER] at @s if entity @a[distance=..20,gamemode=survival] run summon minecraft:stray ~1 ~ ~1 {CustomName:{text:""Soldat de glace"",color:""aqua""},Tags:[""LQDM_SBIRE""]}"
+
+on death of wither skeleton or stray:
+	scoreboard tags of victim contain "LQDM_BOSS"
+	delete {lqdm::boss::depuis}
+	clear drops
+	add (random integer between 4 and 8) of diamond to drops
+	add (random integer between 1 and 2) of netherite scrap to drops
+	chance of 30%:
+		add 1 enchanted golden apple to drops
+	drop 600 xp at location of victim
+	if scoreboard tags of victim contain "LQDM_KRAMPUS":
+		broadcast "&4&l[Noël] &cKrampus est vaincu ! Le temps des fêtes est sauvé."
+	else:
+		add 16 of packed ice to drops
+		broadcast "&b&l[Noël] &3Le Roi de l'Hiver est vaincu ! Le printemps peut attendre."
+	attacker is a player
+	donnerItemLQDM(attacker, "tourtiere", 2)
+	send "&a[Noël] &fBien joué : deux tourtières pour toi !" to attacker
+
+command /noelboss <text>:
+	permission: op
+	description: Fait apparaître un boss de Noël sur toi : krampus ou roi
+	executable by: players
+	trigger:
+		if arg-1 is "krampus" or "roi":
+			invoquerBossNoel(player, arg-1)
+		else:
+			send "&cUtilise : /noelboss krampus  ou  /noelboss roi"
+
+# --- Elfes : bénédictions contre une canne en bonbon ----------------------------------------------
+
+on right click on allay:
+	scoreboard tags of event-entity contain "XMAS_ELF"
+	cancel event
+	if lore of player's tool does not contain "Menthe poivrée, rayée rouge et blanc.":
+		send "&a[Noël] &fL'elfe veut une &ccanne en bonbon&f. Donne-lui en une (clic droit) pour une bénédiction !" to player
+		stop
+	if {lqdm::elfe::%uuid of player%} is set:
+		if difference between {lqdm::elfe::%uuid of player%} and now is less than 5 minutes:
+			send "&a[Noël] &7L'elfe digère encore ta dernière canne. Reviens dans quelques minutes." to player
+			stop
+	set {lqdm::elfe::%uuid of player%} to now
+	remove 1 of player's tool from player's inventory
+	play sound "entity.allay.item_given" to player
+	chance of 15%:
+		set {_farce} to random integer between 1 and 3
+		if {_farce} is 1:
+			effetLQDM(player, "levitation", 3, 1)
+			send "&a[Noël] &eL'elfe est grognon : il te fait léviter !" to player
+		else if {_farce} is 2:
+			apply glowing to player for 1 minute
+			send "&a[Noël] &eL'elfe est grognon : tout le monde te voit briller !" to player
+		else:
+			effetLQDM(player, "hunger", 15, 2)
+			send "&a[Noël] &eL'elfe est grognon : il t'a mangé ton dîner !" to player
+		stop
+	set {_n} to random integer between 1 and 8
+	if {_n} is 1:
+		effetLQDM(player, "haste", 300, 2)
+		send "&a[Noël] &fBénédiction : &bmains de lutin&f (minage rapide, 5 min)" to player
+	else if {_n} is 2:
+		effetLQDM(player, "speed", 180, 2)
+		send "&a[Noël] &fBénédiction : &btraîneau du père Noël&f (vitesse, 3 min)" to player
+	else if {_n} is 3:
+		effetLQDM(player, "regeneration", 20, 2)
+		send "&a[Noël] &fBénédiction : &bchocolat chaud magique&f (régénération)" to player
+	else if {_n} is 4:
+		apply night vision to player for 8 minutes
+		send "&a[Noël] &fBénédiction : &blumières de Noël&f (vision nocturne, 8 min)" to player
+	else if {_n} is 5:
+		effetLQDM(player, "luck", 600, 2)
+		send "&a[Noël] &fBénédiction : &bchance du lutin&f (meilleur butin de pêche et de coffres, 10 min)" to player
+	else if {_n} is 6:
+		effetLQDM(player, "hero_of_the_village", 600, 2)
+		send "&a[Noël] &fBénédiction : &besprit des fêtes&f (rabais chez les villageois, 10 min)" to player
+	else if {_n} is 7:
+		apply fire resistance to player for 5 minutes
+		send "&a[Noël] &fBénédiction : &bfeu de foyer&f (résistance au feu, 5 min)" to player
+	else:
+		effetLQDM(player, "absorption", 120, 2)
+		send "&a[Noël] &fBénédiction : &bcœur de Noël&f (cœurs dorés, 2 min)" to player
+
+on death of allay:
+	scoreboard tags of victim contain "XMAS_ELF"
+	attacker is a player
+	effetLQDM(attacker, "mining_fatigue", 120, 2)
+	apply slowness to attacker for 1 minute
+	broadcast "&4[Noël] &f%attacker% &ca tué un elfe du père Noël... La malédiction de Noël s'abat sur lui !"
+
+# --- Wichtel : des farces, mais du butin --------------------------------------------------------
+
+on damage of player:
+	attacker is a zombie
+	scoreboard tags of attacker contain "XMAS_WICHTEL"
+	chance of 35%:
+		set {_n} to random integer between 1 and 4
+		if {_n} is 1:
+			effetLQDM(victim, "hunger", 10, 2)
+			send "&a[Noël] &eLe Wichtel t'a volé une bouchée !" to victim
+		else if {_n} is 2:
+			apply nausea to victim for 5 seconds
+			send "&a[Noël] &eLe Wichtel te fait tourner la tête !" to victim
+		else if {_n} is 3:
+			effetLQDM(victim, "slowness", 4, 2)
+			send "&a[Noël] &eLe Wichtel t'a attaché les lacets !" to victim
+		else:
+			apply blindness to victim for 2 seconds
+			send "&a[Noël] &eLe Wichtel t'a mis sa tuque sur les yeux !" to victim
+
+on death of zombie:
+	scoreboard tags of victim contain "XMAS_WICHTEL"
+	attacker is a player
+	chance of 10%:
+		add (random integer between 1 and 3) of emerald to drops
+		send "&a[Noël] &fLe Wichtel cachait des émeraudes !" to attacker
+	chance of 2%:
+		add 1 golden apple to drops
+		add 5 of diamond to drops
+		send "&a[Noël] &6&lCadeau rare : le Wichtel cachait un vrai trésor !" to attacker

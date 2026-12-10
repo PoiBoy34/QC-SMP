@@ -5,6 +5,18 @@
 #  - entre 4 h et 6 h, redémarre le proxy si le certificat HTTPS a été renouvelé.
 set -uo pipefail
 cd {{ base }} || exit 1
+exec 9>/run/lqdm-proxy.lock
+flock -w 600 9 || exit 0   # pas pendant une mise à jour Bedrock (maj-bedrock.sh)
+
+# Recrée le proxy ; si Docker le laisse coincé (« dead », comme après une coupure), on nettoie.
+recreer_proxy() {
+  docker compose up -d proxy
+  sleep 5
+  if [[ $(docker inspect -f '{{ '{{' }}.State.Status{{ '}}' }}' mc-proxy 2>/dev/null) != running ]]; then
+    docker ps -a --format '{{ '{{' }}.Names{{ '}}' }}' | grep -E '^([0-9a-f]+_)?mc-proxy$' | xargs -r docker rm -f
+    docker compose up -d proxy
+  fi
+}
 
 ADRESSES={{ base }}/geyser-adresses.env
 FLAG={{ base }}/certs/.a-recharger
@@ -17,7 +29,7 @@ if [[ $ip =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "$voulu" >"$ADRESSES"
     rm -f "$FLAG"
     echo "IP publique : $ip, le proxy est recréé pour l'annoncer"
-    docker compose up -d proxy
+    recreer_proxy
     exit 0
   fi
 fi

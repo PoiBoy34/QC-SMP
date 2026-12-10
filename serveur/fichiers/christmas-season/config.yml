@@ -43,9 +43,12 @@ biome:
   playerBubble:
     enabled: true
     radiusChunks: 2         # radius in chunks (2 = 5x5 = 25 chunks around each player)
-    refreshClient: true     # resend chunks so clients see the new biome immediately
+    refreshClient: false    # LQDM : false. true renvoie sans arrêt les chunks autour de chaque joueur ; pour Bedrock
+                            # (Geyser, NetherNet), ça bouche la file des paquets : interfaces qui ouvrent avec des
+                            # minutes de retard, retours en arrière, blocs à casser deux fois. La neige apparaît
+                            # quand le chunk est rechargé (en revenant dans le coin).
     tickIntervalTicks: 10   # how often chunks around players are collected (10 = every 0.5 seconds)
-    perTickBudget: 8        # max chunks per interval, spread over its ticks on Paper (8 every 10 ticks = 16 chunks/s, about 1-2 ms per tick)
+    perTickBudget: 4        # max chunks per interval, spread over its ticks on Paper (8 every 10 ticks = 16 chunks/s, about 1-2 ms per tick)
     # Raise the budget while the server has headroom (Paper/Purpur; Folia keeps perTickBudget).
     # It climbs one step every 2 seconds while the average tick time stays below 75% of
     # targetMspt and drops back to perTickBudget as soon as it is exceeded.
@@ -87,9 +90,9 @@ snowstorm:
   enabled: true
   forceWeatherTicks: 200
   mode: auto                # auto = alternate on/off phases, manual = always on, none = weather untouched
-  auto:
-    onSeconds: 150
-    offSeconds: 45
+  auto:                     # LQDM : tempêtes courtes et rares (avant : 150 s sur 45 s de pause)
+    onSeconds: 60
+    offSeconds: 600
 
 decoration:
   enabled: true

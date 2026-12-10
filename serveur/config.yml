@@ -98,6 +98,13 @@ liste_blanche: false
 # Pseudos Java qui seront op (et ajoutés à la liste blanche). Ex. ["JosephMC"]
 admins_java: [PoiBoy34]
 
+# Rôles de modération (tout le réseau, Java ou Bedrock avec le point : ".Gamertag").
+# modo : /vanish, /invsee, /freeze, /sc (tchat staff), /lag, /topluck, alertes xray, /co inspect.
+# admin : tout ce que fait modo, plus /fly, /god, /heal, /clearlag, /co rollback, /spark.
+# Retirer un nom d'ici ne retire pas le rôle : lp user Pseudo parent remove modo (console).
+moderateurs: []
+administrateurs: [PoiBoy34]
+
 # Le lobby (serveur spawn : une île dans l'océan, outils/ile.py) : largeur de sa bordure, en blocs, centrée sur 0,0.
 # Les joueurs y sont en aventure ; pour construire : ./outils.sh cmd spawn "gamemode creative TonPseudo"
 taille_lobby: 120

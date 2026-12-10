@@ -1,0 +1,65 @@
+# Commandes du SMP seulement (serveur/tasks/minecraft.yml, « scripts à installer selon le serveur »).
+
+# /ec : ouvre TON coffre de l'Ender (le vrai, celui du jeu), de n'importe où. Pas besoin de
+# traîner un coffre de l'Ender et une pioche Toucher de soie. Marche sur Java et Bedrock.
+# Les admins (lqdm.ec.autres, op par défaut) peuvent ouvrir celui d'un joueur connecté : /ec Pseudo
+command /ec [<player>]:
+	aliases: enderchest, echest
+	description: Ouvre ton coffre de l'Ender, de n'importe où.
+	cooldown: 2 seconds
+	cooldown message: §7Attends un peu avant de rouvrir ton coffre de l'Ender.
+	executable by: players
+	trigger:
+		if arg-1 is set:
+			if player doesn't have permission "lqdm.ec.autres":
+				send "§cTu peux seulement ouvrir ton propre coffre de l'Ender : /ec"
+				stop
+			open ender chest of arg-1 to player
+			send "§7Coffre de l'Ender de §f%arg-1%"
+			stop
+		open ender chest of player to player
+
+# --- Le End, en plus difficile ------------------------------------------------------------------
+# - Un enderman sur quatre est un « Enderman du Néant » : deux fois plus de vie, plus fort, plus rapide.
+# - Quand le dragon tombe sous la moitié de sa vie, il appelle ses Gardes (phantoms renforcés).
+# - SURPRISE : à la mort du dragon, le Gardien du Néant apparaît sur le portail (évocateur géant :
+#   crocs, vex). Il garde un vrai trésor : totem d'immortalité, lingot de netherite, carapaces de shulker.
+
+on spawn of enderman:
+	"%environment of world of event-entity%" is "the end"
+	chance of 25%:
+		set display name of event-entity to "&5Enderman du Néant"
+		set max health of event-entity to 40
+		heal event-entity
+		apply strength to event-entity for 1 day
+		apply speed to event-entity for 1 day
+		add "LQDM_NEANT" to scoreboard tags of event-entity
+
+on spawn of ender dragon:
+	delete {lqdm::dragon::phase2}
+
+on damage of ender dragon:
+	{lqdm::dragon::phase2} is not set
+	health of victim is less than (max health of victim / 2)
+	set {lqdm::dragon::phase2} to true
+	loop 4 times:
+		execute console command "execute in minecraft:the_end run summon minecraft:phantom %(random integer between -20 and 20)% 95 %(random integer between -20 and 20)% {CustomName:{text:""Garde du Dragon"",color:""dark_purple""},PersistenceRequired:1b,Tags:[""LQDM_GARDE""],Health:40f,attributes:[{id:""minecraft:max_health"",base:40d},{id:""minecraft:attack_damage"",base:8d},{id:""minecraft:scale"",base:1.5d}]}"
+	loop all players in world of victim:
+		send title "&5Le dragon appelle sa garde !" with subtitle "&dDes Gardes du Dragon arrivent" to loop-player for 3 seconds
+
+on death of ender dragon:
+	delete {lqdm::dragon::phase2}
+	wait 12 seconds
+	execute console command "execute in minecraft:the_end run summon minecraft:evoker 0 72 5 {CustomName:{text:""Le Gardien du Néant"",color:""dark_purple"",bold:1b},CustomNameVisible:1b,PersistenceRequired:1b,Tags:[""LQDM_GARDIEN""],Health:400f,attributes:[{id:""minecraft:max_health"",base:400d},{id:""minecraft:scale"",base:1.6d},{id:""minecraft:movement_speed"",base:0.38d},{id:""minecraft:knockback_resistance"",base:0.7d},{id:""minecraft:follow_range"",base:48d}],active_effects:[{id:""minecraft:slow_falling"",duration:200,amplifier:0b,show_particles:0b},{id:""minecraft:resistance"",duration:-1,amplifier:0b,show_particles:0b}]}"
+	loop all players in world of victim:
+		send title "&5&lSURPRISE !" with subtitle "&dLe Gardien du Néant se réveille sur le portail" to loop-player for 4 seconds
+	broadcast "&5&l[End] &dLe dragon est tombé... mais le Gardien du Néant se réveille ! Qui osera l'affronter ?"
+
+on death of evoker:
+	scoreboard tags of victim contain "LQDM_GARDIEN"
+	clear drops
+	add 1 totem of undying to drops
+	add 1 netherite ingot to drops
+	add 4 of shulker shell to drops
+	drop 1500 xp at location of victim
+	broadcast "&5&l[End] &dLe Gardien du Néant est vaincu ! Le trésor du Néant est à vous."

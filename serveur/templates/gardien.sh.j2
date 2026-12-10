@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Gardien du réseau (mc-gardien.timer, toutes les 2 minutes) : remet debout ce qui est tombé.
+#  - Docker ne répond plus : redémarré.
+#  - Conteneur coincé (« dead » ou « created », comme après une coupure de courant pendant une
+#    recréation) : supprimé puis recréé par docker compose. Les données sont dans {{ base }}.
+#  - Conteneur « unhealthy » depuis plus de 10 minutes : redémarré.
+#  - NetBird (accès à distance de l'admin) déconnecté depuis plus de 6 minutes : service relancé.
+# Un serveur ARRÊTÉ exprès (panneau, ./outils.sh) reste arrêté : « exited » n'est pas touché,
+# et Docker relance déjà seul ceux qui plantent (restart: unless-stopped).
+set -uo pipefail
+cd {{ base }} || exit 1
+SUIVI=/run/lqdm-gardien
+mkdir -p "$SUIVI"
+
+if ! timeout 30 docker info >/dev/null 2>&1; then
+  echo "Docker ne répond pas : redémarrage"
+  systemctl restart docker
+  exit 0
+fi
+
+# Pas pendant une mise à jour ou un redémarrage du proxy en cours (maj-bedrock, veille-proxy)
+exec 9>/run/lqdm-proxy.lock
+flock -n 9 || exit 0
+
+for service in $(docker compose config --services 2>/dev/null); do
+  nom=$(docker compose ps -a --format '{{ '{{' }}.Name{{ '}}' }}' "$service" 2>/dev/null | head -1)
+  etat=$(docker inspect -f '{{ '{{' }}.State.Status{{ '}}' }}' "${nom:-mc-$service}" 2>/dev/null || echo absent)
+  sante=$(docker inspect -f '{{ '{{' }}if .State.Health{{ '}}{{' }}.State.Health.Status{{ '}}{{' }}end{{ '}}' }}' "${nom:-mc-$service}" 2>/dev/null || true)
+  case "$etat" in
+    dead|created|absent)
+      # « created » juste après un « compose up » est normal : on attend un passage
+      if [[ $etat == created && ! -f $SUIVI/$service.cree ]]; then touch "$SUIVI/$service.cree"; continue; fi
+      echo "$service : $etat, recréation"
+      docker ps -a --format '{{ '{{' }}.Names{{ '}}' }}' | grep -E "^([0-9a-f]+_)?mc-$service\$" | xargs -r docker rm -f >/dev/null 2>&1
+      docker compose up -d "$service" 2>&1 | tail -2
+      rm -f "$SUIVI/$service.cree" ;;
+    running)
+      rm -f "$SUIVI/$service.cree"
+      if [[ $sante == unhealthy ]]; then
+        [[ -f $SUIVI/$service.malade ]] || date +%s >"$SUIVI/$service.malade"
+        if (( $(date +%s) - $(cat "$SUIVI/$service.malade") >= 600 )); then
+          echo "$service : unhealthy depuis 10 minutes, redémarrage"
+          docker compose restart "$service" 2>&1 | tail -1
+          rm -f "$SUIVI/$service.malade"
+        fi
+      else
+        rm -f "$SUIVI/$service.malade"
+      fi ;;
+  esac
+done
+
+if command -v netbird >/dev/null; then
+  nb=$(netbird status 2>&1)
+  if grep -q '^Management: Connected' <<<"$nb" || grep -q -i 'NeedsLogin' <<<"$nb"; then
+    rm -f "$SUIVI/netbird"   # connecté, ou en attente d'une clé : relancer ne changerait rien
+  else
+    [[ -f $SUIVI/netbird ]] || date +%s >"$SUIVI/netbird"
+    if (( $(date +%s) - $(cat "$SUIVI/netbird") >= 360 )); then
+      echo "NetBird déconnecté depuis 6 minutes : redémarrage du service"
+      systemctl restart netbird
+      rm -f "$SUIVI/netbird"
+    fi
+  fi
+fi

@@ -6,6 +6,8 @@ netbird_setup_key: ""        # défini dans secrets.yml (facultatif)
 netbird: false
 netbird_url: ""
 liste_blanche: true
+moderateurs: []             # pseudos du groupe LuckPerms « modo » (config.yml)
+administrateurs: []         # pseudos du groupe LuckPerms « admin » (config.yml)
 crack: false                 # true : versions crack acceptées (VeloAuth + PicoLimbo), voir config.yml
 taille_lobby: 300
 xbox_retirer_amis_inactifs: false
@@ -36,6 +38,14 @@ url_floodgate_velocity: https://download.geysermc.org/v2/projects/floodgate/vers
 url_floodgate_paper: https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot
 url_mcxboxbroadcast: https://github.com/MCXboxBroadcast/Broadcaster/releases/latest/download/MCXboxBroadcastExtension.jar
 
+# Vocal de proximité (deux systèmes, voir README « Vocal ») :
+#  - Simple Voice Chat : dans le jeu, Java seulement (mod du modpack). Le proxy écoute en UDP
+#    sur le même numéro que Java (25565) ; chaque serveur Paper sur son port interne
+#    (port du serveur - 1000), joint par le proxy sur 127.0.0.1 seulement.
+#  - OpenAudioMc : dans le navigateur (/audio), Java ET Bedrock ; passe par leur nuage, aucun port.
+url_voicechat_velocity: https://cdn.modrinth.com/data/9eGKb6K1/versions/Ue35nhwF/voicechat-velocity-2.6.26.jar
+url_openaudiomc: https://github.com/Mindgamesnl/OpenAudioMc/releases/download/6.10.18/openaudiomc-6.10.18.jar
+
 # Pont Discord (tchat du jeu ↔ salon Discord) : version figée, sa config est traduite pour elle
 url_velocitydiscord: https://github.com/fooooooooooooooo/VelocityDiscord/releases/download/2.0.0/VelocityDiscord-2.0.0.jar
 sha256_velocitydiscord: e6a376550042d7454f6b710e0a8429844ec91b9d95f126889b2014689cf8c919
@@ -47,9 +57,9 @@ url_pack_contenu: https://raw.githubusercontent.com/PoiBoy34/QC-SMP/main/modpack
 # Plugins Paper par type de serveur (Modrinth). Le « ? » rend le plugin optionnel :
 # s'il n'existe pas encore pour la version de Minecraft, le serveur démarre quand même.
 modrinth_par_type:
-  spawn: "luckperms?,fancynpcs?,fastasyncworldedit?,worldguard?,viaversion?"   # worldguard : protections de l'île (tasks/ile.yml)
-  smp: "luckperms?,coreprotect?,viaversion?,chunky?,huskhomes?,christmas-season?"   # chunky : pré-génération ; huskhomes : homes, /tpa, /rtp, /back ; christmas-season : événement de Noël (/xmas on|off)
-  minijeu: "luckperms?,skbee?,viaversion?"
+  spawn: "luckperms?,simple-voice-chat?,fancynpcs?,fastasyncworldedit?,worldguard?,viaversion?"   # worldguard : protections de l'île (tasks/ile.yml)
+  smp: "luckperms?,simple-voice-chat?,coreprotect?,viaversion?,chunky?,huskhomes?,christmas-season?"   # chunky : pré-génération ; huskhomes : homes, /tpa, /rtp, /back ; christmas-season : événement de Noël (/xmas on|off)
+  minijeu: "luckperms?,simple-voice-chat?,skbee?,viaversion?"
 
 # Versions crack (crack: true dans config.yml) : VeloAuth sur Velocity, figé et vérifié
 # (comptes premium connectés d'office, pseudos premium réservés, /register + /login pour les autres)

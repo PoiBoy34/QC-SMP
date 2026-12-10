@@ -41,7 +41,9 @@ GENERATEUR = 2   # à augmenter si les fichiers produits changent de forme (nouv
 UUID_BASE = uuid.UUID('6f1d1c4e-3b1a-4c8e-9a51-2f6c0d8e7b10')   # fixe : les consoles reconnaissent le pack
 DATE_ZIP = (1980, 1, 1, 0, 0, 0)   # dates figées : même contenu = même fichier = rien à retélécharger
 
-CLES = {'nom', 'base', 'type', 'description', 'brillant', 'pile_max', 'durabilite', 'nourriture'}
+CLES = {'nom', 'base', 'type', 'description', 'brillant', 'pile_max', 'durabilite', 'nourriture', 'recette'}
+CLES_RECETTE = {'ingredients', 'forme', 'cles', 'quantite'}
+RE_INGREDIENT = re.compile(r'#?minecraft:[a-z0-9_/]+')
 CLES_NOURRITURE = {'faim', 'saturation', 'toujours', 'duree', 'animation'}
 ANIMATIONS = {'none', 'eat', 'drink', 'block', 'bow', 'spear', 'crossbow', 'spyglass'}
 CLES_MENU = {'titre', 'texte', 'colonnes', 'boutons'}
@@ -89,6 +91,28 @@ def verifier_item(id_, d):
             non('« faim » est un nombre entier (2 = une cuisse de poulet)')
         if n.get('animation', 'eat') not in ANIMATIONS:
             non(f"« animation » vaut : {', '.join(sorted(ANIMATIONS))}")
+    r = d.get('recette')
+    if r is not None:
+        if not isinstance(r, dict) or set(r) - CLES_RECETTE:
+            non(f"« recette » accepte : {', '.join(sorted(CLES_RECETTE))}")
+        if not (isinstance(r.get('quantite', 1), int) and 1 <= r.get('quantite', 1) <= 64):
+            non('« quantite » (recette) va de 1 à 64')
+        if 'forme' in r:   # recette en forme : 1 à 3 lignes, chaque lettre définie dans « cles »
+            forme, cles = r['forme'], r.get('cles')
+            if (not isinstance(forme, list) or not 1 <= len(forme) <= 3
+                    or not all(isinstance(l, str) and 1 <= len(l) <= 3 for l in forme)):
+                non('« forme » : 1 à 3 lignes de 1 à 3 caractères, ex. ["AB", " C"]')
+            lettres = set(''.join(forme)) - {' '}
+            if not isinstance(cles, dict) or set(cles) != lettres:
+                non(f"« cles » doit définir exactement les lettres de « forme » : {', '.join(sorted(lettres))}")
+            if not all(isinstance(v, str) and RE_INGREDIENT.fullmatch(v) for v in cles.values()):
+                non('ingrédient invalide dans « cles » (ex. "minecraft:baked_potato" ou "#minecraft:planks")')
+        else:              # recette sans forme : 1 à 9 ingrédients
+            ing = r.get('ingredients')
+            if not isinstance(ing, list) or not 1 <= len(ing) <= 9:
+                non('« recette » : « ingredients » (1 à 9) ou « forme » + « cles »')
+            if not all(isinstance(v, str) and RE_INGREDIENT.fullmatch(v) for v in ing):
+                non('ingrédient invalide (ex. "minecraft:baked_potato" ou "#minecraft:planks")')
 
 
 def charger_items():
@@ -314,8 +338,23 @@ def pack_bedrock(items, version, icone):
     return zip_fige(fichiers)
 
 
-def datapack_menus(menus, format_):
-    fichiers = {'pack.mcmeta': mcmeta(f'{NOM} : menus du serveur', format_, 'donnees')}
+def recette(id_, d):
+    """Recette d'établi (datapack) qui donne l'item custom, composants compris."""
+    r = d['recette']
+    resultat = {'id': d.get('base', 'minecraft:paper'), 'count': r.get('quantite', 1),
+                'components': {f'minecraft:{k}': v for k, v in composants_java(id_, d).items()}}
+    if 'forme' in r:
+        return {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': r['forme'],
+                'key': r['cles'], 'result': resultat}
+    return {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+            'ingredients': r['ingredients'], 'result': resultat}
+
+
+def datapack_menus(menus, format_, items=()):
+    fichiers = {'pack.mcmeta': mcmeta(f'{NOM} : menus et recettes du serveur', format_, 'donnees')}
+    for it in items:
+        if 'recette' in it['def']:
+            fichiers[f'data/{NS}/recipe/{it["id"]}.json'] = js(recette(it['id'], it['def']))
     for nom, m in menus.items():
         fichiers[f'data/{NS}/dialog/{nom}.json'] = js(dialog(nom, m))
     # Le menu « menu » devient le bouton du menu Échap (Java) et l'action rapide (touche dédiée).
@@ -440,7 +479,7 @@ def main():
 
     if menus:
         print(f"🧭 {len(menus)} menu(s), datapack format {formats['donnees'][0]}")
-        ecrire(sortie_menus, datapack_menus(menus, formats['donnees']))
+        ecrire(sortie_menus, datapack_menus(menus, formats['donnees'], items))
     else:
         retirer(sortie_menus)
 

@@ -22,12 +22,12 @@
       "slug": "entity-model-features",
       "titre": "[EMF] Entity Model Features",
       "projet": "4I1XuqiY",
-      "version": "3.3.15-fabric-26.3",
-      "version_id": "nFpkhGzf",
-      "name": "entity_model_features-3.3.15-26.3-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/nFpkhGzf/entity_model_features-3.3.15-26.3-fabric.jar",
-      "sha1": "119998973307a177bfcd78a1c64ec523e372bd07",
-      "size": 677760,
+      "version": "3.3.16-fabric-26.3",
+      "version_id": "GVxY2L5M",
+      "name": "entity_model_features-3.3.16-26.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/GVxY2L5M/entity_model_features-3.3.16-26.3-fabric.jar",
+      "sha1": "66860286e2e3a87e684734d238449401b68e4423",
+      "size": 686053,
       "requiert": [
         "BVzZfTc1"
       ],
@@ -37,12 +37,12 @@
       "slug": "entitytexturefeatures",
       "titre": "[ETF] Entity Texture Features",
       "projet": "BVzZfTc1",
-      "version": "7.2.8-fabric-26.3",
-      "version_id": "tQx5oshc",
-      "name": "entity_texture_features-7.2.8-26.3-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/tQx5oshc/entity_texture_features-7.2.8-26.3-fabric.jar",
-      "sha1": "6768605286eb7f6719702dacf3390a838d20f141",
-      "size": 806738,
+      "version": "7.2.9-fabric-26.3",
+      "version_id": "vkh5x5qi",
+      "name": "entity_texture_features-7.2.9-26.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/vkh5x5qi/entity_texture_features-7.2.9-26.3-fabric.jar",
+      "sha1": "8b7ee448cbc708fc23eec9b1dca90d5fd71b2c64",
+      "size": 808641,
       "requiert": [],
       "auto": false
     },
@@ -90,6 +90,36 @@
       "auto": false
     },
     {
+      "slug": "jei",
+      "titre": "Just Enough Items (JEI)",
+      "projet": "u6dRKJwZ",
+      "version": "31.24.0.132",
+      "version_id": "s5IfQyC6",
+      "name": "jei-26.3-fabric-31.24.0.132.jar",
+      "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/s5IfQyC6/jei-26.3-fabric-31.24.0.132.jar",
+      "sha1": "2814c6bda97cff252138e17a25e8d08554de434d",
+      "size": 7142239,
+      "requiert": [
+        "7tEfOcA7"
+      ],
+      "auto": false
+    },
+    {
+      "slug": "mezzconfig",
+      "titre": "MezzConfig",
+      "projet": "7tEfOcA7",
+      "version": "0.7.3",
+      "version_id": "OHxIqd3B",
+      "name": "mezz_config-26.3-fabric-0.7.3.jar",
+      "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/OHxIqd3B/mezz_config-26.3-fabric-0.7.3.jar",
+      "sha1": "cecbdeaeee017ec935fae163a37bad6bbe5ee17b",
+      "size": 390537,
+      "requiert": [
+        "P7dR8mSH"
+      ],
+      "auto": true
+    },
+    {
       "slug": "modmenu",
       "titre": "Mod Menu",
       "projet": "mOgUt4GM",
@@ -117,6 +147,19 @@
       "size": 254959,
       "requiert": [],
       "auto": true
+    },
+    {
+      "slug": "simple-voice-chat",
+      "titre": "Simple Voice Chat",
+      "projet": "9eGKb6K1",
+      "version": "fabric-2.6.27+26.3",
+      "version_id": "x9jLR94Q",
+      "name": "voicechat-fabric-2.6.27+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/x9jLR94Q/voicechat-fabric-2.6.27%2B26.3.jar",
+      "sha1": "23442735927fe3839650196c0656eb82b0322d87",
+      "size": 5611159,
+      "requiert": [],
+      "auto": false
     },
     {
       "slug": "sodium",

@@ -32,6 +32,7 @@
       <button data-onglet="console">Console</button>
       <button data-onglet="journaux">Journaux</button>
       <button data-onglet="fichiers">Plugins et datapacks</button>
+      <button data-onglet="mondes">Mondes</button>
       <button data-onglet="historique">Historique</button>
       <div class="bas-menu">
         <span id="compte-connecte" class="discret"></span>
@@ -124,6 +125,18 @@
         <p class="avis" id="avis-redemarrage" hidden>Changement fait : <button class="lien" id="redemarrer-fichiers">redémarre le serveur</button> pour l'appliquer.</p>
         <div id="liste-fichiers" class="liste"></div>
         <p class="discret">Les plugins listés dans <code>serveur/group_vars/all.yml</code> (Modrinth) sont installés et mis à jour par <code>./deploy.sh</code> : les supprimer ici ne sert à rien, ils reviennent. Les mods du launcher (joueurs) se gèrent dans <code>modpacks/LQDM/mods.txt</code> sur GitHub.</p>
+      </section>
+
+      <!-- Mondes -->
+      <section id="mondes" class="onglet" hidden>
+        <header class="titre">
+          <h2>Mondes</h2>
+          <select id="serveur-mondes" class="choix-serveur"></select>
+        </header>
+        <p class="discret">Désactiver un monde ferme ses portails (le serveur redémarre, les joueurs qui y sont reviennent au monde principal). Réinitialiser arrête le serveur environ une minute, met l'ancien monde de côté (rien n'est effacé) et en génère un neuf au prochain passage d'un joueur. Le monde principal ne se réinitialise pas d'ici.</p>
+        <div id="liste-mondes" class="liste"></div>
+        <h3>Mondes mis de côté</h3>
+        <div id="liste-retires" class="liste"></div>
       </section>
 
       <!-- Historique -->

@@ -55,6 +55,12 @@ dit quel fichier corriger et pourquoi.
 | `pile_max` | non | `16` | Taille d'une pile, de 1 à 99 (sinon celle de l'item de base) |
 | `durabilite` | non | `250` | Barre d'usure (l'item ne s'empile plus) |
 | `nourriture` | non | `{ "faim": 8, "saturation": 12.8 }` | L'item se mange |
+| `recette` | non | `{ "ingredients": ["minecraft:baked_potato", "minecraft:bowl"], "quantite": 2 }` | Se fabrique à l'établi (Java et Bedrock) |
+
+Une recette **sans forme** liste 1 à 9 `ingredients`. Une recette **en forme** donne `forme`
+(1 à 3 lignes de 1 à 3 lettres) et `cles` (chaque lettre → un item, ou un tag avec `#`) :
+`{ "forme": ["S", "B"], "cles": { "S": "minecraft:sugar", "B": "minecraft:stick" } }`.
+`quantite` : combien on en obtient (1 par défaut).
 
 Dans `nourriture` :
 

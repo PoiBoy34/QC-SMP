@@ -160,6 +160,50 @@
     label: "{{ item.nom }}"
   no_log: true
 
+# Survie : anti-xray de Paper (les minerais enfouis sont cachés aux clients, Java et Bedrock :
+# un pack xray ne montre plus rien) et limites de flèches / orbes d'XP / boules gardées par chunk
+# (fermes, combats). Le fichier existe après le premier démarrage ; pris en compte au redémarrage.
+- name: Paper (SMP) — anti-xray et limites d'entités
+  ansible.builtin.replace:
+    path: "{{ base }}/serveurs/smp/config/paper-world-defaults.yml"
+    regexp: "{{ item.regexp }}"
+    replace: "{{ item.replace }}"
+  loop:
+    - { regexp: '(anti-xray:\n\s+enabled:) false', replace: '\1 true' }
+    - { regexp: '(\n\s+arrow:) -1', replace: '\1 16' }
+    - { regexp: '(\n\s+experience_orb:) -1', replace: '\1 16' }
+    - { regexp: '(\n\s+snowball:) -1', replace: '\1 8' }
+    - { regexp: '(\n\s+small_fireball:) -1', replace: '\1 8' }
+  loop_control:
+    label: "{{ item.replace }}"
+  failed_when: false   # premier déploiement : le fichier n'existe pas encore
+
+# Simple Voice Chat : port propre à chaque serveur (port du serveur - 1000), publié sur
+# 127.0.0.1 pour le proxy (docker-compose). Le plugin complète le reste du fichier au démarrage.
+- name: Vocal — dossier de Simple Voice Chat
+  ansible.builtin.file:
+    path: "{{ base }}/serveurs/{{ item.nom }}/plugins/voicechat"
+    state: directory
+    owner: "{{ uid_mc }}"
+    group: "{{ uid_mc }}"
+    mode: "0750"
+  loop: "{{ serveurs_paper }}"
+  loop_control:
+    label: "{{ item.nom }}"
+
+- name: Vocal — port de Simple Voice Chat de chaque serveur
+  ansible.builtin.lineinfile:
+    path: "{{ base }}/serveurs/{{ item.nom }}/plugins/voicechat/voicechat-server.properties"
+    regexp: '^port='
+    line: "port={{ (item.port | int) - 1000 }}"
+    create: true
+    owner: "{{ uid_mc }}"
+    group: "{{ uid_mc }}"
+    mode: "0640"
+  loop: "{{ serveurs_paper }}"
+  loop_control:
+    label: "{{ item.nom }} : {{ (item.port | int) - 1000 }}"
+
 - name: Liste blanche partagée par tous les serveurs Paper
   ansible.builtin.copy:
     dest: "{{ base }}/partage/whitelist.json"
@@ -273,9 +317,9 @@
   ansible.builtin.set_fact:
     scripts_lqdm: >-
       {{ scripts_lqdm | default([])
-         + [[item.nom, 'tous.sk'], [item.nom, 'spawn.sk' if item.type == 'spawn' else 'pas-spawn.sk']]
+         + [[item.nom, 'tous.sk'], [item.nom, 'admin.sk'], [item.nom, 'spawn.sk' if item.type == 'spawn' else 'pas-spawn.sk']]
          + ([[item.nom, 'pas-smp.sk']] if item.type != 'smp' else [])
-         + ([[item.nom, 'noel.sk']] if item.type == 'smp' else []) }}
+         + ([[item.nom, 'noel.sk'], [item.nom, 'noel-boss.sk'], [item.nom, 'smp.sk']] if item.type == 'smp' else []) }}
   loop: "{{ serveurs_paper }}"
   loop_control:
     label: "{{ item.nom }}"
@@ -435,12 +479,30 @@
     chdir: "{{ base }}"
   changed_when: false
 
-- name: Démarrer / mettre à jour le réseau
-  ansible.builtin.command: docker compose up -d --remove-orphans
+# Un serveur Paper ARRÊTÉ exprès (panneau, ./outils.sh, docker stop) reste arrêté après un
+# déploiement, comme avec le gardien : par exemple un mini-jeu coupé pour garder de la RAM.
+- name: Serveurs arrêtés exprès (restent arrêtés)
+  ansible.builtin.shell: >-
+    docker ps -a --filter status=exited --format '{{ '{{' }}.Names{{ '}}' }}' | sed -n 's/^mc-//p'
+  register: arretes_expres
+  changed_when: false
+
+- name: Démarrer / mettre à jour le réseau (sauf les serveurs arrêtés exprès)
+  ansible.builtin.shell: |
+    services=$(docker compose config --services | grep -vxF -f <(printf '%s\n' {{ arretes_expres_paper | map('quote') | join(' ') }} '') )
+    docker compose up -d --remove-orphans $services
   args:
     chdir: "{{ base }}"
+    executable: /bin/bash
+  vars:
+    arretes_expres_paper: "{{ arretes_expres.stdout_lines | intersect(serveurs_paper | map(attribute='nom')) }}"
   register: compose_up
   changed_when: compose_up.stderr is search('Created|Recreated|Started')
+
+- name: La suite du déploiement ignore les serveurs arrêtés
+  ansible.builtin.set_fact:
+    serveurs_paper: "{{ serveurs_paper | rejectattr('nom', 'in', arretes_expres.stdout_lines) | list }}"
+  when: arretes_expres.stdout_lines | length > 0
 
 - name: Versions crack — base de VeloAuth
   ansible.builtin.include_tasks: veloauth-base.yml
@@ -606,6 +668,34 @@
   vars:
     ile_etape: construire
 
+# --- Rôles de modération (LuckPerms : une base pour tout le réseau, donc une seule fois) ------
+# modo : vanish, invsee, freeze, tchat staff, /lag, /topluck, alertes xray, CoreProtect en lecture.
+# admin : modo + /fly, /god, /heal, /clearlag, rollback CoreProtect, spark. Voir contenu/skript/admin.sk.
+- name: Rôles — groupes modo et admin
+  ansible.builtin.shell: |
+    lp() { docker exec mc-smp rcon-cli "lp $1" >/dev/null || echo "échec : lp $1"; }
+    lp "creategroup modo"
+    lp "creategroup admin"
+    lp "group admin parent add modo"
+    lp "group modo setweight 50"
+    lp "group admin setweight 90"
+    for p in lqdm.modo lqdm.ec.autres coreprotect.inspect coreprotect.lookup coreprotect.teleport \
+             spark.tps spark.healthreport; do
+      lp "group modo permission set $p true"
+    done
+    for p in lqdm.admin coreprotect.rollback coreprotect.restore spark; do
+      lp "group admin permission set $p true"
+    done
+    {% for nom in moderateurs %}
+    lp "user {{ nom }} parent add modo"
+    {% endfor %}
+    {% for nom in administrateurs %}
+    lp "user {{ nom }} parent add admin"
+    {% endfor %}
+  register: roles_lp
+  changed_when: false
+  failed_when: "'échec' in roles_lp.stdout"
+
 # Spawn et mini-jeux : aucun mob n'apparaît tout seul. /summon marche toujours (mini-jeux).
 # Les règles ont changé de nom en 1.21.11 (doMobSpawning → spawn_mobs…) : on envoie les deux,
 # le serveur ignore celle qu'il ne connaît pas.
@@ -677,7 +767,7 @@
     src: "{{ item }}.j2"
     dest: "{{ base }}/bin/{{ item }}"
     mode: "0755"
-  loop: [sauvegarde.sh, veille-proxy.sh]
+  loop: [sauvegarde.sh, veille-proxy.sh, maj-bedrock.sh, gardien.sh]
 
 - name: Tâches planifiées (systemd)
   ansible.builtin.copy:
@@ -717,6 +807,43 @@
         OnUnitActiveSec=10min
         [Install]
         WantedBy=timers.target
+    # Bedrock : Geyser, Floodgate et MCXboxBroadcast suivent les nouvelles versions tout seuls
+    - nom: mc-maj-bedrock.service
+      contenu: |
+        [Unit]
+        Description=Mises à jour Bedrock (Geyser, Floodgate, MCXboxBroadcast)
+        [Service]
+        Type=oneshot
+        ExecStart={{ base }}/bin/maj-bedrock.sh
+        TimeoutStartSec=20min
+    - nom: mc-maj-bedrock.timer
+      contenu: |
+        [Unit]
+        Description=Vérifie les mises à jour Bedrock toutes les 15 minutes
+        [Timer]
+        OnBootSec=8min
+        OnUnitActiveSec=15min
+        RandomizedDelaySec=60
+        [Install]
+        WantedBy=timers.target
+    # Gardien : remet debout un conteneur coincé ou malade, Docker, NetBird
+    - nom: mc-gardien.service
+      contenu: |
+        [Unit]
+        Description=Gardien du réseau Minecraft (conteneurs, Docker, NetBird)
+        [Service]
+        Type=oneshot
+        ExecStart={{ base }}/bin/gardien.sh
+        TimeoutStartSec=10min
+    - nom: mc-gardien.timer
+      contenu: |
+        [Unit]
+        Description=Gardien du réseau toutes les 2 minutes
+        [Timer]
+        OnBootSec=4min
+        OnUnitActiveSec=2min
+        [Install]
+        WantedBy=timers.target
   loop_control:
     label: "{{ item.nom }}"
   notify: recharger systemd
@@ -729,7 +856,7 @@
     name: "{{ item }}"
     state: started
     enabled: true
-  loop: [mc-sauvegarde.timer, mc-veille-proxy.timer]
+  loop: [mc-sauvegarde.timer, mc-veille-proxy.timer, mc-maj-bedrock.timer, mc-gardien.timer]
 
 # --- Vérification finale --------------------------------------------------------
 - name: Attendre que le proxy écoute (Java)

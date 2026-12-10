@@ -42,8 +42,11 @@ command /noelcadeau <player>:
 		else:
 			donnerItemLQDM(arg-1, {_id}, random integer between 2 and 4)
 
+# Accueil de Noël : seulement à la première connexion sur la survie pendant l'événement.
 on join:
+	{lqdm::noel::accueil::%uuid of player%} is not set
 	wait 3 seconds
 	player is online
+	set {lqdm::noel::accueil::%uuid of player%} to true
 	send title "&cJoyeux temps des fêtes !" with subtitle "&fCadeaux, lutins et neige jusqu'au 6 janvier" to player for 4 seconds
 	send "&a[Noël] &f/advent : ta surprise du jour. &7/noel : tout sur l'événement." to player

@@ -106,7 +106,7 @@
 - name: Ports publics du réseau Minecraft
   ansible.builtin.set_fact:
     ports_publics: >-
-      {{ [port_java ~ '/tcp', port_bedrock ~ '/tcp', port_bedrock ~ '/udp', port_webrtc ~ '/udp'] }}
+      {{ [port_java ~ '/tcp', port_java ~ '/udp', port_bedrock ~ '/tcp', port_bedrock ~ '/udp', port_webrtc ~ '/udp'] }}   # 25565/udp : Simple Voice Chat (vocal Java)
 
 - name: Pare-feu — politique par défaut
   ansible.builtin.command: "{{ item }}"

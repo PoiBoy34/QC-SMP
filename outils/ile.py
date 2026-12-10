@@ -196,7 +196,7 @@ def petit_sapin(x: int, z: int, taille: int) -> None:
     c(f"setblock {x} {y0 + taille + 2} {z} snow")
 
 
-for x, z, t in ([(-12, -12, 5), (-18, 6, 5), (-11, 15, 6), (14, -9, 6), (17, 8, 5),
+for x, z, t in ([(-15, -17, 5), (-18, 6, 5), (-11, 15, 6), (14, -9, 6), (17, 8, 5),
                  (9, -21, 5), (-10, -22, 5), (19, -2, 4), (4, 18, 4)]
                 + [(cx, cz, 4) for cx, cz, _, _ in ILOTS]):
     petit_sapin(x, z, t)
@@ -249,42 +249,82 @@ for col in range(L):
         x, y = MAT_X + 1 + col, haut_mat - lig
         c(f"setblock {x} {y} {DRAPEAU_Z} {'white_wool' if blanc else 'blue_wool'}")
 
-# --- 7c. Le Québec : cabane à sucre (à l'ouest) ---------------------------------------
-x0, x1, z0, z1 = -19, -12, -8, -3
+# --- 7c. Le Québec : cabane à sucre (à l'ouest), grandeur nature : on s'y promène -----
+# 11 × 10 blocs, 5 de haut sous les poutres, toit à deux pentes ouvert jusqu'au faîte.
+# Dedans : l'évaporateur (fourneaux, chaudrons, cheminée qui fume), la grande table avec
+# ses bancs, les barils d'eau d'érable, le comptoir de sirop (blocs de miel) et des lanternes.
+x0, x1, z0, z1 = -20, -10, -11, -2
+# (l'ancien petit sapin de (-12, -12), déplacé : ses restes au nord de la zone dégagée)
+for bloc in ("spruce_leaves", "spruce_log", "snow"):
+    c(f"fill -14 {SOL - 2} -15 -10 {PLACE_Y + 12} -14 air replace {bloc}")
+PORTE = (-7, -6)                       # ouverture de 2 blocs dans le mur est, vers la place
 fy = max(haut.get((x, z), SOL) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1))
-c(f"fill {x0 - 1} {fy + 1} {z0 - 2} {x1 + 2} {fy + 11} {z1 + 2} air")
+c(f"fill {x0 - 1} {fy + 1} {z0 - 2} {x1 + 2} {fy + 15} {z1 + 2} air")
 c(f"fill {x0} {fy - 4} {z0} {x1} {fy - 1} {z1} cobblestone")
+c(f"fill {x0} {fy + 1} {z0} {x1} {fy + 5} {z1} spruce_planks hollow")
+c(f"fill {x0 + 1} {fy + 5} {z0 + 1} {x1 - 1} {fy + 5} {z1 - 1} air")      # plafond ouvert
 c(f"fill {x0} {fy} {z0} {x1} {fy} {z1} spruce_planks")
-c(f"fill {x0} {fy + 1} {z0} {x1} {fy + 3} {z1} spruce_planks hollow")
 for x in (x0, x1):
     for z in (z0, z1):
-        c(f"fill {x} {fy + 1} {z} {x} {fy + 3} {z} stripped_spruce_log")
-# Porte ouverte vers la place (WorldGuard empêche de l'actionner : elle reste ouverte)
-c(f"setblock {x1} {fy + 1} -5 spruce_door[facing=west,half=lower,hinge=left,open=true]")
-c(f"setblock {x1} {fy + 2} -5 spruce_door[facing=west,half=upper,hinge=left,open=true]")
-for x, z in ((x0 + 2, z0), (x1 - 2, z0), (x0 + 2, z1), (x1 - 2, z1), (x0, -6), (x0, -5)):
-    c(f"setblock {x} {fy + 2} {z} glass_pane")
+        c(f"fill {x} {fy + 1} {z} {x} {fy + 5} {z} stripped_spruce_log")
+# Poutres d'un mur à l'autre, lanternes suspendues
+for x in range(x0 + 2, x1 - 1, 3):
+    c(f"fill {x} {fy + 5} {z0 + 1} {x} {fy + 5} {z1 - 1} stripped_dark_oak_log[axis=z]")
+    for z in (z0 + 3, z1 - 3):
+        c(f"setblock {x} {fy + 4} {z} lantern[hanging=true]")
+# Fenêtres sur les longs murs (nord et sud) et à l'ouest
+for x in range(x0 + 2, x1 - 1, 3):
+    for z in (z0, z1):
+        c(f"fill {x} {fy + 2} {z} {x + 1} {fy + 3} {z} glass_pane")
+c(f"fill {x0} {fy + 2} {z0 + 2} {x0} {fy + 3} {z0 + 3} glass_pane")
+c(f"fill {x0} {fy + 2} {z1 - 3} {x0} {fy + 3} {z1 - 2} glass_pane")
+# Porte : grande ouverture (pas de porte à actionner, le spawn est protégé)
+c(f"fill {x1} {fy + 1} {PORTE[0]} {x1} {fy + 3} {PORTE[1]} air")
+c(f"fill {x1 - 1} {fy} {PORTE[0]} {x1 + 1} {fy} {PORTE[1]} red_wool")
+c(f"setblock {x1 + 1} {fy + 4} {PORTE[0] - 1} lantern")
+c(f"setblock {x1 + 1} {fy + 4} {PORTE[1] + 1} lantern")
+dehors = haut.get((x1 + 2, PORTE[0]), PLACE_Y)
+for y in range(dehors + 1, fy + 1):                                        # marches si la cabane est plus haute
+    c(f"fill {x1 + 1} {y} {PORTE[0]} {x1 + 1} {y} {PORTE[1]} spruce_stairs[facing=west]")
 # Toit à deux pentes (faîte est-ouest), pignons en planches
-for i, (zn, zs) in enumerate(((z0 - 1, z1 + 1), (z0, z1), (z0 + 1, z1 - 1))):
-    y = fy + 4 + i
+zn, zs, y = z0 - 1, z1 + 1, fy + 6
+while zn < zs:
     c(f"fill {x0 - 1} {y} {zn} {x1 + 1} {y} {zn} dark_oak_stairs[facing=south]")
     c(f"fill {x0 - 1} {y} {zs} {x1 + 1} {y} {zs} dark_oak_stairs[facing=north]")
     if zn + 1 <= zs - 1:
         for x in (x0, x1):
             c(f"fill {x} {y} {zn + 1} {x} {y} {zs - 1} spruce_planks")
-c(f"fill {x0 - 1} {fy + 7} {z0 + 2} {x1 + 1} {fy + 7} {z1 - 2} dark_oak_slab")
-# Cheminée de l'évaporateur, qui fume
-c(f"fill {x0 + 1} {fy + 1} -6 {x0 + 1} {fy + 9} -6 bricks")
-c(f"setblock {x0 + 1} {fy + 10} -6 campfire[lit=true,signal_fire=true]")
-c(f"setblock {x0 + 2} {fy + 1} -6 furnace[facing=east,lit=true]")
-c(f"setblock {x0 + 3} {fy + 1} -6 cauldron")
-c(f"setblock {x0 + 4} {fy + 1} -6 cauldron")
-for x, z in ((x0 + 1, z0 + 1), (x1 - 1, z0 + 1), (x1 - 1, z1 - 1)):
-    c(f"setblock {x} {fy + 1} {z} barrel[facing=up]")
-c(f"setblock {x1 - 1} {fy + 2} {z0 + 1} lantern")
-# Chaudières dehors, devant la porte
-for z in (-7, -3):
-    c(f"setblock {x1 + 2} {haut.get((x1 + 2, z), fy) + 1} {z} cauldron")
+    zn, zs, y = zn + 1, zs - 1, y + 1
+c(f"fill {x0 - 1} {y} {zs} {x1 + 1} {y} {zn} dark_oak_slab")
+# L'évaporateur (mur ouest) : fourneaux allumés, chaudrons de sirop dessus, cheminée de briques
+for z in range(z0 + 3, z1 - 2):
+    c(f"setblock {x0 + 2} {fy + 1} {z} furnace[facing=east,lit=true]")
+    c(f"setblock {x0 + 2} {fy + 2} {z} water_cauldron[level=3]")
+c(f"fill {x0 + 1} {fy + 1} {z0 + 3} {x0 + 1} {fy + 2} {z1 - 3} bricks")
+c(f"fill {x0 + 1} {fy + 3} {PORTE[0]} {x0 + 1} {y + 2} {PORTE[1]} bricks")
+c(f"setblock {x0 + 1} {y + 3} {PORTE[0]} campfire[lit=true,signal_fire=true]")
+c(f"setblock {x0 + 1} {y + 3} {PORTE[1]} campfire[lit=true,signal_fire=true]")
+# La grande table et ses bancs
+for x in range(x0 + 5, x1 - 2):
+    c(f"setblock {x} {fy + 1} {PORTE[0]} spruce_slab[type=top]")
+    c(f"setblock {x} {fy + 1} {PORTE[1]} spruce_slab[type=top]")
+    c(f"setblock {x} {fy + 1} {PORTE[0] - 1} spruce_stairs[facing=north]")
+    c(f"setblock {x} {fy + 1} {PORTE[1] + 1} spruce_stairs[facing=south]")
+for x in (x0 + 6, x1 - 4):
+    c(f"setblock {x} {fy + 2} {PORTE[0]} candle[lit=true,candles=3]")
+c(f"setblock {x0 + 8} {fy + 2} {PORTE[1]} cake")
+# Barils d'eau d'érable (coin nord-est) et comptoir de sirop (coin sud-est)
+for x in range(x1 - 3, x1):
+    c(f"setblock {x} {fy + 1} {z0 + 1} barrel[facing=up]")
+c(f"setblock {x1 - 2} {fy + 2} {z0 + 1} barrel[facing=up]")
+for x in range(x1 - 3, x1):
+    c(f"setblock {x} {fy + 1} {z1 - 1} spruce_planks")
+    c(f"setblock {x} {fy + 2} {z1 - 1} honey_block")
+c(f"setblock {x0 + 1} {fy + 1} {z0 + 1} composter")
+c(f"setblock {x0 + 1} {fy + 1} {z1 - 1} composter")
+# Chaudières dehors, de chaque côté de l'entrée
+for z in (PORTE[0] - 3, PORTE[1] + 3):
+    c(f"setblock {x1 + 2} {haut.get((x1 + 2, z), fy) + 1} {z} water_cauldron[level=2]")
 
 # --- 7d. Babillard : panneaux cliquables (exemple pour en ajouter d'autres) -------------
 # Un clic sur un panneau lance la commande (Skript, contenu/skript/tous.sk). WorldGuard laisse
@@ -331,16 +371,16 @@ for x in range(-3, 4):
 # --- 8. Mots de bienvenue (affichages de texte, refaits à chaque construction) ----------
 c("kill @e[type=text_display,tag=lqdm_ile]")
 textes = [
-    (0, PLACE_Y + 5.2, -8.5, '{text:"Les Québécois De Minecraft",color:"gold",bold:true}'),
-    (0, PLACE_Y + 4.6, -8.5, '{text:"Joyeux Noël, bienvenue chez nous !",color:"white"}'),
-    (0, PLACE_Y + 4.1, -8.5, '{text:"Boussole = menu du serveur",color:"aqua"}'),
+    (0, PLACE_Y + 3.9, -5, '{text:"Les Québécois De Minecraft",color:"gold",bold:true}'),
+    (0, PLACE_Y + 3.3, -5, '{text:"Joyeux Noël, bienvenue chez nous !",color:"white"}'),
+    (0, PLACE_Y + 2.8, -5, '{text:"Boussole = menu du serveur",color:"aqua"}'),
     (BX + 0.6, PLACE_Y + 4.6, 0, '{text:"Babillard",color:"gold",bold:true}'),
     (MAT_X + 10, PLACE_Y + 6.6, DRAPEAU_Z, '{text:"Je me souviens",color:"white",italic:true}'),
-    (x1 + 1, fy + 4.3, -5, '{text:"Cabane à sucre",color:"gold",bold:true}'),
+    (x1 + 1, fy + 5.4, -6.5, '{text:"Cabane à sucre",color:"gold",bold:true}'),
 ]
 for x, y, z, t in textes:
     c(f"summon text_display {x + 0.5} {y} {z + 0.5} "
-      f"{{text:{t},billboard:\"center\",Tags:[\"lqdm_ile\"],shadow:true,background:0}}")
+      f"{{text:{t},billboard:\"center\",Tags:[\"lqdm_ile\"],shadow:true,background:1073741824}}")
 
 # --- 9. Point d'apparition ------------------------------------------------------------
 c(f"setworldspawn 0 {PLACE_Y + 1} 0 180 0")   # regard vers le nord : le sapin

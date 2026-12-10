@@ -3,7 +3,8 @@
 Panneau de contrôle LQDM : gérer le réseau Minecraft depuis un navigateur.
 
 Tableau de bord (serveurs, mémoire, CPU, joueurs), joueurs (infos, statistiques, actions),
-admins, console en direct, journaux, plugins et datapacks (ajout par glisser-déposer).
+admins, console en direct, journaux, plugins et datapacks (ajout par glisser-déposer),
+mondes (Nether et End : réinitialiser, activer, désactiver ; keepInventory par monde).
 
 Tourne sur la VM (service systemd « lqdm-panneau », installé par deploy.sh), en HTTPS avec
 le certificat Let's Encrypt du domaine du jeu, joignable d'Internet : un compte et un mot de
@@ -103,6 +104,142 @@ def dossier(nom):
 def rcon(nom, commande):
     code, sortie = lancer(['docker', 'exec', f'mc-{nom}', 'rcon-cli', commande])
     return code == 0, sortie
+
+
+# --- Mondes : Nether et End (réinitialiser, activer, désactiver) ---------------------------
+# Paper 26.x : world/dimensions/minecraft/<overworld|the_nether|the_end>. Le monde principal
+# n'est jamais réinitialisé d'ici. Un monde retiré est déplacé (jamais effacé) dans
+# mondes-retires/, hors de la rotation des sauvegardes : on le supprime à la main.
+DIMENSIONS = {
+    'overworld': 'Monde principal',
+    'the_nether': 'Nether',
+    'the_end': 'End',
+}
+RETIRES = BASE / 'mondes-retires'
+# Ce qui fait le monde (le reste, comme paper-world.yml, est de la config gardée)
+CONTENU_DIMENSION = ('region', 'entities', 'poi', 'data')
+
+
+_tailles = {}   # chemin -> (temps, taille) : le disque est lent, on ne recompte qu'aux 2 minutes
+
+
+def taille_dossier(d):
+    cle = str(d)
+    if cle in _tailles and time.time() - _tailles[cle][0] < 120:
+        return _tailles[cle][1]
+    _tailles[cle] = (time.time(), _taille_dossier(d))
+    return _tailles[cle][1]
+
+
+def _taille_dossier(d):
+    total = 0
+    for racine, _, fichiers in os.walk(d):
+        for f in fichiers:
+            try:
+                total += os.path.getsize(os.path.join(racine, f))
+            except OSError:
+                pass
+    return total
+
+
+def lire_cle(fichier, cle, defaut):
+    try:
+        for ligne in fichier.read_text().splitlines():
+            m = re.match(rf'^\s*{re.escape(cle)}\s*[:=]\s*(\S+)', ligne)
+            if m:
+                return m.group(1).strip('"\'').lower()
+    except OSError:
+        pass
+    return defaut
+
+
+def ecrire_cle(fichier, cle, valeur, separateur):
+    """Remplace « cle: valeur » (bukkit.yml) ou « cle=valeur » (server.properties)."""
+    texte = fichier.read_text()
+    motif = re.compile(rf'^(\s*{re.escape(cle)}\s*{re.escape(separateur)}\s*)\S*', re.M)
+    if not motif.search(texte):
+        raise Erreur(500, f'{cle} introuvable dans {fichier.name}')
+    fichier.write_text(motif.sub(lambda m: m.group(1) + valeur, texte, count=1))
+
+
+def dimension_active(serveur, dim):
+    d = dossier(serveur)
+    if dim == 'the_nether':
+        return lire_cle(d / 'server.properties', 'allow-nether', 'true') == 'true'
+    if dim == 'the_end':
+        return lire_cle(d / 'bukkit.yml', 'allow-end', 'true') == 'true'
+    return True
+
+
+RE_REGLE = re.compile(r'keep_inventory is (?:currently|now) set to (true|false)')
+
+
+def garder_inventaire(serveur, dim, valeur=None):
+    """Règle keep_inventory d'une dimension (chaque dimension a la sienne sur Paper).
+    valeur None = lire ; None en retour = serveur arrêté ou monde pas chargé."""
+    if dim not in DIMENSIONS:
+        raise Erreur(400, 'dimension inconnue')
+    suite = '' if valeur is None else (' true' if valeur else ' false')
+    ok, sortie = rcon(serveur, f'execute in minecraft:{dim} run gamerule keep_inventory{suite}')
+    m = RE_REGLE.search(sortie) if ok else None
+    if valeur is not None and not m:
+        raise Erreur(500, f'règle non appliquée : {sortie.strip()[:200]}')
+    return m.group(1) == 'true' if m else None
+
+
+def mondes(serveur):
+    base = dossier(serveur) / 'world' / 'dimensions' / 'minecraft'
+    en_marche = serveur in serveurs_paper(en_marche=True)
+    dims = []
+    for dim, nom in DIMENSIONS.items():
+        active = dimension_active(serveur, dim)
+        dims.append({'id': dim, 'nom': nom, 'existe': (base / dim / 'region').is_dir(),
+                     'taille': taille_dossier(base / dim) if (base / dim).is_dir() else 0,
+                     'active': active, 'gerable': dim != 'overworld',
+                     'garder_inventaire': garder_inventaire(serveur, dim) if en_marche and active else None})
+    retires = []
+    if RETIRES.is_dir():
+        for r in sorted(RETIRES.iterdir(), reverse=True):
+            if r.is_dir() and r.name.startswith(serveur + '-'):
+                retires.append({'nom': r.name, 'taille': taille_dossier(r), 'date': r.stat().st_mtime})
+    return {'dimensions': dims, 'retires': retires}
+
+
+def dimension_gerable(serveur, dim):
+    if dim not in DIMENSIONS or dim == 'overworld':
+        raise Erreur(400, 'seuls le Nether et le End se gèrent ici')
+    return dossier(serveur) / 'world' / 'dimensions' / 'minecraft' / dim
+
+
+def reinitialiser_dimension(serveur, dim):
+    """Arrête le serveur, déplace le contenu de la dimension dans mondes-retires/, redémarre."""
+    source = dimension_gerable(serveur, dim)
+    _tailles.clear()
+    cible = RETIRES / f"{serveur}-{dim}-{time.strftime('%Y-%m-%d_%H%M%S')}"
+    code, sortie = lancer(['docker', 'stop', '-t', '90', f'mc-{serveur}'], delai=150)
+    if code != 0:
+        raise Erreur(500, f'arrêt impossible : {sortie}')
+    try:
+        cible.mkdir(parents=True)
+        for nom in CONTENU_DIMENSION:
+            if (source / nom).exists():
+                shutil.move(str(source / nom), str(cible / nom))
+    finally:
+        lancer(['docker', 'start', f'mc-{serveur}'], delai=60)
+    return cible.name
+
+
+def activer_dimension(serveur, dim, active):
+    dimension_gerable(serveur, dim)
+    d = dossier(serveur)
+    valeur = 'true' if active else 'false'
+    if dim == 'the_nether':
+        ecrire_cle(d / 'server.properties', 'allow-nether', valeur, '=')
+    else:
+        ecrire_cle(d / 'bukkit.yml', 'allow-end', valeur, ':')
+    code, sortie = lancer(['docker', 'restart', '-t', '90', f'mc-{serveur}'], delai=180)
+    if code != 0:
+        raise Erreur(500, f'redémarrage impossible : {sortie}')
 
 
 def lire_json(chemin, defaut):
@@ -686,6 +823,38 @@ class Gestionnaire(http.server.BaseHTTPRequestHandler):
                 elif route[4] == 'activer' and f.name.endswith('.desactive'):
                     f.rename(f.with_name(f.name.removesuffix('.desactive')))
                 return self.envoyer(200, {'ok': True})
+
+        if r[0] == 'mondes' and r[1]:
+            c = serveur_valide(r[1])
+            if c['genre'] != 'paper':
+                raise Erreur(400, 'pas de monde sur ce serveur')
+            if methode == 'GET' and len(route) == 2:
+                return self.envoyer(200, mondes(c['nom']))
+            if methode == 'DELETE' and len(route) == 4 and r[2] == 'retires':
+                nom = route[3]
+                cible = RETIRES / nom
+                if not nom.startswith(c['nom'] + '-') or '/' in nom or nom.startswith('.') or not cible.is_dir():
+                    raise Erreur(404, 'monde retiré introuvable')
+                noter(self.compte, 'suppression monde retiré', nom)
+                shutil.rmtree(cible)
+                _tailles.clear()
+                return self.envoyer(200, {'ok': True})
+            if methode == 'POST' and len(route) == 4:
+                dim, action = r[2], r[3]
+                if action == 'reinitialiser':
+                    if self.corps_json().get('confirmation') != c['nom']:
+                        raise Erreur(400, 'confirmation manquante : tape le nom du serveur')
+                    noter(self.compte, 'réinitialisation monde', f"{c['nom']} : {dim}")
+                    return self.envoyer(200, {'ok': True, 'retire': reinitialiser_dimension(c['nom'], dim)})
+                if action in ('garder-inventaire', 'perdre-inventaire'):
+                    noter(self.compte, 'keepInventory ' + ('oui' if action == 'garder-inventaire' else 'non'),
+                          f"{c['nom']} : {dim}")
+                    garder_inventaire(c['nom'], dim, action == 'garder-inventaire')
+                    return self.envoyer(200, {'ok': True})
+                if action in ('activer', 'desactiver'):
+                    noter(self.compte, action + ' monde', f"{c['nom']} : {dim}")
+                    activer_dimension(c['nom'], dim, action == 'activer')
+                    return self.envoyer(200, {'ok': True})
 
         raise Erreur(404, 'introuvable')
 

@@ -107,23 +107,29 @@ derrière un CGNAT et les redirections ne marcheront pas.
 
 ## 5. NetBird (accès à distance)
 
-NetBird est installé sur l'hôte Proxmox (192.168.2.133). Il ouvre le réseau de la maison à
-**tes** appareils, pas aux joueurs. Le serveur NetBird est le tien : https://netbird.mekhorizon.org
-(`netbird_url` dans `config.yml`). S'il restait Tailscale sur l'hôte, il est désinstallé une
-fois NetBird connecté.
+NetBird est installé sur l'hôte Proxmox (192.168.2.133) **et** sur la VM Minecraft : deux
+routeurs pour le même réseau, si l'un tombe NetBird passe par l'autre. Il ouvre le réseau de
+la maison à **tes** appareils, pas aux joueurs. Serveur NetBird : https://netbird.mekhorizon.org
+(`netbird_url` dans `config.yml`).
 
-1. Sans clé dans `secrets.yml` : `./outils.sh netbird`, puis ouvre le lien affiché et
-   connecte-toi à ton NetBird.
-2. Une seule fois, sur https://netbird.mekhorizon.org → **Network Routes** → **Add Route** :
-   - réseau `192.168.2.0/24`, *routing peer* = l'hôte Proxmox ;
-   - groupes de distribution : tes appareils (ex. *All*), **Masquerade** activé ;
-   - vérifie qu'une **Access Control Policy** autorise tes appareils vers ce groupe (celle par
-     défaut, *All → All*, suffit).
-3. Installe NetBird sur ton PC et ton téléphone, avec l'adresse de gestion
-   `https://netbird.mekhorizon.org` (même compte). Les routes s'appliquent seules.
+**Toujours connecter avec une clé d'installation, jamais avec le lien (SSO)** : un pair connecté
+par lien expire après 24 h, un pair connecté par clé n'expire jamais.
 
-De partout, tu as alors l'interface Proxmox (https://192.168.2.133:8006), `ssh mc`,
-`./outils.sh` et `./deploy.sh`, comme à la maison.
+1. https://netbird.mekhorizon.org → **Setup Keys** → **Create Setup Key** : *Reusable* coché
+   (limite 5), expiration 365 jours, **Auto-assigned groups : `routeurs-maison`**, *Ephemeral* décoché.
+2. Mets-la dans `secrets.yml` : `netbird_setup_key: "…"`, puis `./deploy.sh --tags netbird`.
+   Les deux machines se connectent (`lqdm-proxmox` et `lqdm-vm-minecraft`).
+3. Une seule fois, **Network Routes** → la route `192.168.2.0/24` → *routing peer* : le
+   **groupe** `routeurs-maison` (haute disponibilité), distribution *All*, *Masquerade* activé.
+4. Installe NetBird sur ton PC et ton téléphone, avec l'adresse de gestion
+   `https://netbird.mekhorizon.org`.
+
+Un gardien relance NetBird s'il décroche plus de 6 minutes, sur les deux machines.
+De partout : interface Proxmox (https://192.168.2.133:8006), `ssh mc`, `./outils.sh`, `./deploy.sh`.
+Secours sans la route : `ssh mc-proxmox-nb` / `ssh mc-nb` (adresse NetBird de l'hôte).
+
+> Dans le BIOS de l'hôte, active **« Restore on AC power loss : Power On »** : après une
+> coupure de courant, le serveur redémarre tout seul (la VM et tout le reste suivent).
 
 ## 5 bis. Discord (facultatif)
 

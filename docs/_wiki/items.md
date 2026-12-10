@@ -9,7 +9,7 @@ sur Bedrock, ce sont de vrais objets du jeu.
 
 | Item | Ce qu'il fait |
 |---|---|
-| **Poutine** | Frites, fromage en grains et sauce brune : rend 8 points de faim (4 cuisses). Pile de 16. |
+| **Poutine** | Frites, fromage en grains et sauce brune : rend 8 points de faim (4 cuisses). Pile de 16. **Se fabrique** à l'établi : 2 patates cuites, 1 seau de lait, 1 champignon brun et 1 bol donnent 2 poutines (le seau vide te revient). |
 | **Bâton magique** | Réservé aux événements du serveur. |
 | **Canne en bonbon** | Rend 2 points de faim, se mange même sans faim. Laissée par les Wichtel pendant Noël. Pile de 64. |
 | **Chocolat chaud** | Se boit : rend 6 points de faim. Pile de 16. |

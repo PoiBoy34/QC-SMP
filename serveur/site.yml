@@ -16,6 +16,15 @@
     - ansible.builtin.import_tasks: tasks/netbird.yml
       when: netbird | bool
 
+- name: VM — NetBird (deuxième routeur d'accès à distance, si l'hôte tombe)
+  hosts: mc
+  gather_facts: false
+  become: true
+  tags: [serveur, netbird]
+  tasks:
+    - ansible.builtin.import_tasks: tasks/netbird.yml
+      when: netbird | bool
+
 - name: VM — sécurité, Docker et réseau Minecraft
   hosts: mc
   gather_facts: false

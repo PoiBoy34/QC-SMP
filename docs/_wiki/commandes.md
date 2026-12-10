@@ -32,6 +32,7 @@ Le plus simple reste le [menu LQDM](/wiki/menu-lqdm/).
 | `/tpahere <pseudo>` | Demande à un joueur de venir chez toi |
 | `/tpaccept` / `/tpdeny` | Accepte ou refuse une demande |
 | `/back` | Retour là où tu étais avant ta dernière téléportation |
+| `/ec` (ou `/enderchest`) | Ouvre ton coffre de l'Ender, de n'importe où |
 | `/advent` | Noël : ouvre la case du jour du calendrier de l'Avent (1er au 24 décembre) |
 | `/xmasoptout` | Noël : ne plus voir les Wichtel, elfes ou bonshommes de neige |
 
