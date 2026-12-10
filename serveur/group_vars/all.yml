@@ -48,6 +48,9 @@ url_voicechat_velocity: https://cdn.modrinth.com/data/9eGKb6K1/versions/Ue35nhwF
 # Floodgate l'appareil des joueurs Bedrock (téléphone, console, PC), utilisé par /vocal.
 url_skript_reflect: https://github.com/SkriptLang/skript-reflect/releases/download/v2.6.3/skript-reflect-2.6.3.jar
 url_openaudiomc: https://github.com/Mindgamesnl/OpenAudioMc/releases/download/6.10.18/openaudiomc-6.10.18.jar
+# JEI (modpack) : depuis 1.21.2, le serveur n'envoie plus ses recettes ; sans ce pont, JEI affiche les recettes
+# vanilla (armure en netherite, masse…) et un avertissement dans le tchat. Paper 26.3 + Java 25, licence MIT.
+url_jeipaperbridge: https://hangarcdn.papermc.io/plugins/MaxXLive/JEIPaperBridge/versions/26.3-0004/PAPER/JEIPaperBridge-26.3-0004.jar
 
 # Pont Discord (tchat du jeu ↔ salon Discord) : version figée, sa config est traduite pour elle
 url_velocitydiscord: https://github.com/fooooooooooooooo/VelocityDiscord/releases/download/2.0.0/VelocityDiscord-2.0.0.jar

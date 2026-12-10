@@ -103,10 +103,12 @@
       {{ ([ansible_default_ipv4.network ~ '/' ~ ansible_default_ipv4.prefix, proxmox_ip, client_ssh.stdout]
           | select | unique) }}
 
+# 25565/udp : Simple Voice Chat (vocal Java). Le commentaire doit rester HORS du bloc « >- » :
+# dedans, il ferait partie du texte et ports_publics deviendrait une chaîne au lieu d'une liste.
 - name: Ports publics du réseau Minecraft
   ansible.builtin.set_fact:
     ports_publics: >-
-      {{ [port_java ~ '/tcp', port_java ~ '/udp', port_bedrock ~ '/tcp', port_bedrock ~ '/udp', port_webrtc ~ '/udp'] }}   # 25565/udp : Simple Voice Chat (vocal Java)
+      {{ [port_java ~ '/tcp', port_java ~ '/udp', port_bedrock ~ '/tcp', port_bedrock ~ '/udp', port_webrtc ~ '/udp'] }}
 
 - name: Pare-feu — politique par défaut
   ansible.builtin.command: "{{ item }}"
