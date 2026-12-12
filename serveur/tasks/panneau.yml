@@ -56,6 +56,15 @@
     label: "{{ item.path | basename }}"
   when: (item.path | basename) not in panneau_comptes
 
+# Le panneau tourne sans root : il doit pouvoir y déplacer un monde réinitialisé
+- name: Panneau — dossier des mondes retirés
+  ansible.builtin.file:
+    path: "{{ base }}/mondes-retires"
+    state: directory
+    owner: "{{ vm_user }}"
+    group: "{{ vm_user }}"
+    mode: "0755"
+
 - name: Panneau — service
   ansible.builtin.template:
     src: lqdm-panneau.service.j2

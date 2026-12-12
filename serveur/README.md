@@ -311,6 +311,8 @@ Aperçu (vu du dessus, puis du sud) : `apercu-ile-spawn.png`.
   fautive n'est plus reprise). Forcer : `./outils.sh maj-bedrock`. Journal : `journalctl -u mc-maj-bedrock`.
 - **Mondes** (panneau, onglet *Mondes*) : Nether et End de chaque serveur, activer, désactiver,
   réinitialiser. L'ancien monde va dans `/opt/minecraft/mondes-retires/` (jamais effacé seul).
+  Réinitialiser le End supprime aussi les homes qui s'y trouvent (copie de la base HuskHomes gardée
+  avec l'ancien monde).
   Case « Garder l'inventaire à la mort » (keepInventory) par monde : par exemple seulement
   dans le End. Immédiat, sans redémarrage.
 

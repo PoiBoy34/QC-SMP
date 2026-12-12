@@ -22,6 +22,7 @@ import re
 import secrets
 import shutil
 import socket
+import sqlite3
 import ssl
 import subprocess
 import threading
@@ -118,6 +119,9 @@ DIMENSIONS = {
 RETIRES = BASE / 'mondes-retires'
 # Ce qui fait le monde (le reste, comme paper-world.yml, est de la config gardée)
 CONTENU_DIMENSION = ('region', 'entities', 'poi', 'data')
+# Dimensions dont les homes (HuskHomes) partent avec l'ancien monde -> nom Bukkit du monde.
+# Sans ça, un vieux home mène droit aux îles extérieures du nouveau End, sans battre le dragon.
+MONDES_SANS_VIEUX_HOMES = {'the_end': 'world_the_end'}
 
 
 _tailles = {}   # chemin -> (temps, taille) : le disque est lent, on ne recompte qu'aux 2 minutes
@@ -211,8 +215,33 @@ def dimension_gerable(serveur, dim):
     return dossier(serveur) / 'world' / 'dimensions' / 'minecraft' / dim
 
 
+def supprimer_homes(serveur, dim, copie):
+    """Supprime les homes HuskHomes d'une dimension, après une copie de la base dans « copie ».
+    Serveur arrêté seulement : HuskHomes garde les homes en mémoire. Renvoie le nombre supprimé."""
+    base = dossier(serveur) / 'plugins' / 'HuskHomes' / 'HuskHomesData.db'
+    monde = MONDES_SANS_VIEUX_HOMES.get(dim)
+    if not monde or not base.is_file():
+        return 0
+    db = sqlite3.connect(base, timeout=15)
+    try:
+        sauvegarde = sqlite3.connect(copie / base.name)
+        try:
+            db.backup(sauvegarde)
+        finally:
+            sauvegarde.close()
+        db.execute('PRAGMA foreign_keys = ON')      # la position entraîne le home avec elle
+        with db:
+            return db.execute('''
+                DELETE FROM huskhomes_position_data WHERE world_name = ? AND id IN (
+                    SELECT s.position_id FROM huskhomes_saved_positions s
+                    JOIN huskhomes_homes h ON h.saved_position_id = s.id)''', (monde,)).rowcount
+    finally:
+        db.close()
+
+
 def reinitialiser_dimension(serveur, dim):
-    """Arrête le serveur, déplace le contenu de la dimension dans mondes-retires/, redémarre."""
+    """Arrête le serveur, déplace le contenu de la dimension dans mondes-retires/, supprime les
+    homes du End, redémarre."""
     source = dimension_gerable(serveur, dim)
     _tailles.clear()
     cible = RETIRES / f"{serveur}-{dim}-{time.strftime('%Y-%m-%d_%H%M%S')}"
@@ -224,6 +253,10 @@ def reinitialiser_dimension(serveur, dim):
         for nom in CONTENU_DIMENSION:
             if (source / nom).exists():
                 shutil.move(str(source / nom), str(cible / nom))
+        try:
+            supprimer_homes(serveur, dim, cible)
+        except (sqlite3.Error, OSError) as e:
+            raise Erreur(500, f'monde réinitialisé, mais homes pas supprimés : {e}')
     finally:
         lancer(['docker', 'start', f'mc-{serveur}'], delai=60)
     return cible.name

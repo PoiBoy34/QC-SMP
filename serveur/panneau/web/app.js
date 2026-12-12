@@ -490,7 +490,7 @@
             ? el('button', { class: 'bouton', texte: 'Bloquer', onclick: () => confirm('Bloquer le ' + m.nom + ' de ' + nomServeur(nom) + ' ? Le serveur redémarre.') && agir(m.id, 'desactiver') })
             : el('button', { class: 'bouton principal', texte: 'Débloquer', onclick: () => confirm('Débloquer le ' + m.nom + ' de ' + nomServeur(nom) + ' ? Le serveur redémarre.') && agir(m.id, 'activer') }),
           el('button', { class: 'bouton danger', texte: 'Réinitialiser', onclick: () => {
-            const c = prompt('Réinitialiser le ' + m.nom + ' de ' + nomServeur(nom) + ' : le serveur s\'arrête environ une minute et l\'ancien monde est mis de côté.\nTape « ' + nom + ' » pour confirmer.');
+            const c = prompt('Réinitialiser le ' + m.nom + ' de ' + nomServeur(nom) + ' : le serveur s\'arrête environ une minute et l\'ancien monde est mis de côté.' + (m.id === 'the_end' ? '\nLes homes situés dans le End sont supprimés.' : '') + '\nTape « ' + nom + ' » pour confirmer.');
             if (c === nom) agir(m.id, 'reinitialiser', { confirmation: c });
             else if (c !== null) note('Confirmation incorrecte : rien n\'a été fait', 'erreur');
           } })) : null)));
