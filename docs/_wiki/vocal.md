@@ -1,7 +1,7 @@
 ---
 title: "Le vocal de proximité"
 categorie: Le serveur
-ordre: 5
+ordre: 7
 description: "Parler aux joueurs proches de toi, sur PC ou sur console."
 ---
 Parle avec ta voix aux joueurs **près de toi** : plus ils sont loin, moins tu les entends.

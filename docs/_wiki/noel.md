@@ -1,7 +1,7 @@
 ---
 title: "Noël sur LQDM"
 categorie: Le serveur
-ordre: 6
+ordre: 8
 description: "Les boss de Noël, les elfes, les Wichtel et la surprise du End."
 ---
 Jusqu'au **6 janvier**, la survie se met aux couleurs des fêtes. Le menu de l'événement : **`/noel`**.

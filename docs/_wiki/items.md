@@ -1,7 +1,7 @@
 ---
 title: "Les items du serveur"
 categorie: Le serveur
-ordre: 4
+ordre: 6
 description: "Les objets spéciaux de LQDM, comme la poutine."
 ---
 LQDM a ses propres objets, avec leur propre texture. Ils marchent sur PC **et** sur console :

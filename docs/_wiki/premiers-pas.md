@@ -54,4 +54,7 @@ PC et console : voir [Jouer ensemble](/wiki/jouer-ensemble/).
 Quatre règles simples : le respect, pas de grief ni de vol, pas de triche, et les admins ont le
 dernier mot. Toutes les explications : [Les règles](/wiki/regles/).
 
+Envie d'aller plus loin ? [Tout ce qu'on peut faire sur LQDM](/wiki/fonctionnalites/) et
+[toutes les commandes](/wiki/commandes/).
+
 > Tu bloques quelque part ? Écris dans le salon **#support** du [Discord]({{ site.lqdm.discord }}).
