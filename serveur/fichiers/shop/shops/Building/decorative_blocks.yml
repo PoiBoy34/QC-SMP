@@ -4,7 +4,7 @@ pages:
     items:
       glass:
         material: GLASS
-        buy: 12.6
+        buy: 13
         sell: -1
       glass_pane:
         material: GLASS_PANE
@@ -12,475 +12,411 @@ pages:
         sell: -1
       black_stained_glass:
         material: BLACK_STAINED_GLASS
-        buy: 14.62
+        buy: 15
         sell: -1
       black_stained_glass_pane:
         material: BLACK_STAINED_GLASS_PANE
-        buy: 5.76
+        buy: 6
         sell: -1
       blue_stained_glass:
         material: BLUE_STAINED_GLASS
-        buy: 13.52
+        buy: 14
         sell: -1
       blue_stained_glass_pane:
         material: BLUE_STAINED_GLASS_PANE
-        buy: 5.32
+        buy: 5
         sell: -1
       brown_stained_glass:
         material: BROWN_STAINED_GLASS
-        buy: 14.9
+        buy: 15
         sell: -1
       brown_stained_glass_pane:
         material: BROWN_STAINED_GLASS_PANE
-        buy: 5.88
+        buy: 6
         sell: -1
       cyan_stained_glass:
         material: CYAN_STAINED_GLASS
-        buy: 13.4
+        buy: 13
         sell: -1
       cyan_stained_glass_pane:
         material: CYAN_STAINED_GLASS_PANE
-        buy: 5.28
+        buy: 5
         sell: -1
       gray_stained_glass:
         material: GRAY_STAINED_GLASS
-        buy: 14.18
+        buy: 14
         sell: -1
       gray_stained_glass_pane:
         material: GRAY_STAINED_GLASS_PANE
-        buy: 5.6
+        buy: 6
         sell: -1
       green_stained_glass:
         material: GREEN_STAINED_GLASS
-        buy: 13.26
+        buy: 13
         sell: -1
       green_stained_glass_pane:
         material: GREEN_STAINED_GLASS_PANE
-        buy: 5.24
+        buy: 5
         sell: -1
       light_blue_stained_glass:
         material: LIGHT_BLUE_STAINED_GLASS
-        buy: 13.52
+        buy: 14
         sell: -1
       light_blue_stained_glass_pane:
         material: LIGHT_BLUE_STAINED_GLASS_PANE
-        buy: 5.32
+        buy: 5
         sell: -1
       light_gray_stained_glass:
         material: LIGHT_GRAY_STAINED_GLASS
-        buy: 13.52
+        buy: 14
         sell: -1
       light_gray_stained_glass_pane:
         material: LIGHT_GRAY_STAINED_GLASS_PANE
-        buy: 5.32
+        buy: 5
         sell: -1
       lime_stained_glass:
         material: LIME_STAINED_GLASS
-        buy: 14.9
+        buy: 15
         sell: -1
       lime_stained_glass_pane:
         material: LIME_STAINED_GLASS_PANE
-        buy: 5.88
+        buy: 6
         sell: -1
       magenta_stained_glass:
         material: MAGENTA_STAINED_GLASS
-        buy: 13.52
+        buy: 14
         sell: -1
       magenta_stained_glass_pane:
         material: MAGENTA_STAINED_GLASS_PANE
-        buy: 5.32
+        buy: 5
         sell: -1
       orange_stained_glass:
         material: ORANGE_STAINED_GLASS
-        buy: 13.52
+        buy: 14
         sell: -1
       orange_stained_glass_pane:
         material: ORANGE_STAINED_GLASS_PANE
-        buy: 5.32
+        buy: 5
         sell: -1
       pink_stained_glass:
         material: PINK_STAINED_GLASS
-        buy: 13.52
+        buy: 14
         sell: -1
       pink_stained_glass_pane:
         material: PINK_STAINED_GLASS_PANE
-        buy: 5.32
+        buy: 5
         sell: -1
       purple_stained_glass:
         material: PURPLE_STAINED_GLASS
-        buy: 13.52
+        buy: 14
         sell: -1
       purple_stained_glass_pane:
         material: PURPLE_STAINED_GLASS_PANE
-        buy: 5.34
+        buy: 5
         sell: -1
   page2:
     items:
       red_stained_glass:
         material: RED_STAINED_GLASS
-        buy: 13.52
+        buy: 14
         sell: -1
       red_stained_glass_pane:
         material: RED_STAINED_GLASS_PANE
-        buy: 5.32
+        buy: 5
         sell: -1
       white_stained_glass:
         material: WHITE_STAINED_GLASS
-        buy: 13.66
+        buy: 14
         sell: -1
       white_stained_glass_pane:
         material: WHITE_STAINED_GLASS_PANE
-        buy: 5.38
+        buy: 5
         sell: -1
       yellow_stained_glass:
         material: YELLOW_STAINED_GLASS
-        buy: 13.42
+        buy: 13
         sell: -1
       yellow_stained_glass_pane:
         material: YELLOW_STAINED_GLASS_PANE
-        buy: 5.3
+        buy: 5
         sell: -1
       tinted_glass:
         material: TINTED_GLASS
-        buy: 12.14
+        buy: 12
         sell: -1
       white_wool:
         material: WHITE_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       gray_wool:
         material: GRAY_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       black_wool:
         material: BLACK_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       brown_wool:
         material: BROWN_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       red_wool:
         material: RED_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       orange_wool:
         material: ORANGE_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       yellow_wool:
         material: YELLOW_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       lime_wool:
         material: LIME_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       green_wool:
         material: GREEN_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       cyan_wool:
         material: CYAN_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       light_blue_wool:
         material: LIGHT_BLUE_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       blue_wool:
         material: BLUE_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       purple_wool:
         material: PURPLE_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       magenta_wool:
         material: MAGENTA_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       light_gray_wool:
         material: LIGHT_GRAY_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       pink_wool:
         material: PINK_WOOL
-        buy: 59.92
+        buy: 60
         sell: -1
       white_terracotta:
         material: WHITE_TERRACOTTA
-        buy: 46.86
+        buy: 47
         sell: -1
       light_gray_terracotta:
         material: LIGHT_GRAY_TERRACOTTA
-        buy: 46.6
+        buy: 47
         sell: -1
       gray_terracotta:
         material: GRAY_TERRACOTTA
-        buy: 47.26
+        buy: 47
         sell: -1
       brown_terracotta:
         material: BROWN_TERRACOTTA
-        buy: 47.88
+        buy: 48
         sell: -1
       red_terracotta:
         material: RED_TERRACOTTA
-        buy: 46.6
+        buy: 47
         sell: -1
   page3:
     items:
       orange_terracotta:
         material: ORANGE_TERRACOTTA
-        buy: 46.6
+        buy: 47
         sell: -1
       yellow_terracotta:
         material: YELLOW_TERRACOTTA
-        buy: 46.5
+        buy: 46
         sell: -1
       lime_terracotta:
         material: LIME_TERRACOTTA
-        buy: 47.96
+        buy: 48
         sell: -1
       green_terracotta:
         material: GREEN_TERRACOTTA
-        buy: 46.34
+        buy: 46
         sell: -1
       cyan_terracotta:
         material: CYAN_TERRACOTTA
-        buy: 46.48
+        buy: 46
         sell: -1
       light_blue_terracotta:
         material: LIGHT_BLUE_TERRACOTTA
-        buy: 46.6
+        buy: 47
         sell: -1
       blue_terracotta:
         material: BLUE_TERRACOTTA
-        buy: 48.2
+        buy: 48
         sell: -1
       purple_terracotta:
         material: PURPLE_TERRACOTTA
-        buy: 46.6
+        buy: 47
         sell: -1
       magenta_terracotta:
         material: MAGENTA_TERRACOTTA
-        buy: 46.6
+        buy: 47
         sell: -1
       pink_terracotta:
         material: PINK_TERRACOTTA
-        buy: 46.6
+        buy: 47
         sell: -1
       black_terracotta:
         material: BLACK_TERRACOTTA
-        buy: 47.62
+        buy: 48
         sell: -1
       white_concrete:
         material: WHITE_CONCRETE
-        buy: 17.54
+        buy: 18
         sell: -1
       light_gray_concrete:
         material: LIGHT_GRAY_CONCRETE
-        buy: 17.22
+        buy: 17
         sell: -1
       gray_concrete:
         material: GRAY_CONCRETE
-        buy: 18.0
+        buy: 18
         sell: -1
       black_concrete:
         material: BLACK_CONCRETE
-        buy: 18.42
+        buy: 18
         sell: -1
       brown_concrete:
         material: BROWN_CONCRETE
-        buy: 18.72
+        buy: 19
         sell: -1
       red_concrete:
         material: RED_CONCRETE
-        buy: 17.22
+        buy: 17
         sell: -1
       orange_concrete:
         material: ORANGE_CONCRETE
-        buy: 17.22
+        buy: 17
         sell: -1
       yellow_concrete:
         material: YELLOW_CONCRETE
-        buy: 17.14
+        buy: 17
         sell: -1
       lime_concrete:
         material: LIME_CONCRETE
-        buy: 25.78
+        buy: 26
         sell: -1
       green_concrete:
         material: GREEN_CONCRETE
-        buy: 16.96
+        buy: 17
         sell: -1
       cyan_concrete:
         material: CYAN_CONCRETE
-        buy: 17.08
+        buy: 17
         sell: -1
       light_blue_concrete:
         material: LIGHT_BLUE_CONCRETE
-        buy: 17.22
+        buy: 17
         sell: -1
       blue_concrete:
         material: BLUE_CONCRETE
-        buy: 19.08
+        buy: 19
         sell: -1
       purple_concrete:
         material: PURPLE_CONCRETE
-        buy: 25.78
+        buy: 26
         sell: -1
       magenta_concrete:
         material: MAGENTA_CONCRETE
-        buy: 25.78
+        buy: 26
         sell: -1
       pink_concrete:
         material: PINK_CONCRETE
-        buy: 17.22
+        buy: 17
         sell: -1
       white_concrete_powder:
         material: WHITE_CONCRETE_POWDER
-        buy: 15.26
+        buy: 15
         sell: -1
   page4:
     items:
       light_gray_concrete_powder:
         material: LIGHT_GRAY_CONCRETE_POWDER
-        buy: 14.98
+        buy: 15
         sell: -1
       gray_concrete_powder:
         material: GRAY_CONCRETE_POWDER
-        buy: 15.66
+        buy: 16
         sell: -1
       black_concrete_powder:
         material: BLACK_CONCRETE_POWDER
-        buy: 16.02
+        buy: 16
         sell: -1
       brown_concrete_powder:
         material: BROWN_CONCRETE_POWDER
-        buy: 16.28
+        buy: 16
         sell: -1
       red_concrete_powder:
         material: RED_CONCRETE_POWDER
-        buy: 14.98
+        buy: 15
         sell: -1
       orange_concrete_powder:
         material: ORANGE_CONCRETE_POWDER
-        buy: 14.98
+        buy: 15
         sell: -1
       yellow_concrete_powder:
         material: YELLOW_CONCRETE_POWDER
-        buy: 14.9
+        buy: 15
         sell: -1
       lime_concrete_powder:
         material: LIME_CONCRETE_POWDER
-        buy: 22.42
+        buy: 22
         sell: -1
       green_concrete_powder:
         material: GREEN_CONCRETE_POWDER
-        buy: 14.74
+        buy: 15
         sell: -1
       cyan_concrete_powder:
         material: CYAN_CONCRETE_POWDER
-        buy: 14.86
+        buy: 15
         sell: -1
       light_blue_concrete_powder:
         material: LIGHT_BLUE_CONCRETE_POWDER
-        buy: 14.98
+        buy: 15
         sell: -1
       blue_concrete_powder:
         material: BLUE_CONCRETE_POWDER
-        buy: 16.6
+        buy: 17
         sell: -1
       purple_concrete_powder:
         material: PURPLE_CONCRETE_POWDER
-        buy: 22.42
+        buy: 22
         sell: -1
       magenta_concrete_powder:
         material: MAGENTA_CONCRETE_POWDER
-        buy: 22.42
+        buy: 22
         sell: -1
       pink_concrete_powder:
         material: PINK_CONCRETE_POWDER
-        buy: 14.98
-        sell: -1
-      white_stained_glass:
-        material: WHITE_STAINED_GLASS
-        buy: 13.66
-        sell: -1
-      light_gray_stained_glass:
-        material: LIGHT_GRAY_STAINED_GLASS
-        buy: 13.52
-        sell: -1
-      gray_stained_glass:
-        material: GRAY_STAINED_GLASS
-        buy: 14.18
-        sell: -1
-      black_stained_glass:
-        material: BLACK_STAINED_GLASS
-        buy: 14.62
-        sell: -1
-      brown_stained_glass:
-        material: BROWN_STAINED_GLASS
-        buy: 14.9
-        sell: -1
-      red_stained_glass:
-        material: RED_STAINED_GLASS
-        buy: 13.52
-        sell: -1
-      orange_stained_glass:
-        material: ORANGE_STAINED_GLASS
-        buy: 13.52
-        sell: -1
-      yellow_stained_glass:
-        material: YELLOW_STAINED_GLASS
-        buy: 13.42
-        sell: -1
-      lime_stained_glass:
-        material: LIME_STAINED_GLASS
-        buy: 14.9
-        sell: -1
-      green_stained_glass:
-        material: GREEN_STAINED_GLASS
-        buy: 13.26
-        sell: -1
-      cyan_stained_glass:
-        material: CYAN_STAINED_GLASS
-        buy: 13.4
-        sell: -1
-      light_blue_stained_glass:
-        material: LIGHT_BLUE_STAINED_GLASS
-        buy: 13.52
-        sell: -1
-      blue_stained_glass:
-        material: BLUE_STAINED_GLASS
-        buy: 13.52
+        buy: 15
         sell: -1
   page5:
     items:
-      purple_stained_glass:
-        material: PURPLE_STAINED_GLASS
-        buy: 13.52
-        sell: -1
-      magenta_stained_glass:
-        material: MAGENTA_STAINED_GLASS
-        buy: 13.52
-        sell: -1
-      pink_stained_glass:
-        material: PINK_STAINED_GLASS
-        buy: 13.52
-        sell: -1
       white_glazed_terracotta:
         material: WHITE_GLAZED_TERRACOTTA
-        buy: 49.2
+        buy: 49
         sell: -1
       light_gray_glazed_terracotta:
         material: LIGHT_GRAY_GLAZED_TERRACOTTA
-        buy: 48.92
+        buy: 49
         sell: -1
       gray_glazed_terracotta:
         material: GRAY_GLAZED_TERRACOTTA
-        buy: 49.62
+        buy: 50
         sell: -1
       black_glazed_terracotta:
         material: BLACK_GLAZED_TERRACOTTA
@@ -488,161 +424,161 @@ pages:
         sell: -1
       brown_glazed_terracotta:
         material: BROWN_GLAZED_TERRACOTTA
-        buy: 50.28
+        buy: 50
         sell: -1
       red_glazed_terracotta:
         material: RED_GLAZED_TERRACOTTA
-        buy: 48.92
+        buy: 49
         sell: -1
       orange_glazed_terracotta:
         material: ORANGE_GLAZED_TERRACOTTA
-        buy: 61.74
+        buy: 62
         sell: -1
       yellow_glazed_terracotta:
         material: YELLOW_GLAZED_TERRACOTTA
-        buy: 48.82
+        buy: 49
         sell: -1
       lime_glazed_terracotta:
         material: LIME_GLAZED_TERRACOTTA
-        buy: 50.36
+        buy: 50
         sell: -1
       green_glazed_terracotta:
         material: GREEN_GLAZED_TERRACOTTA
-        buy: 48.66
+        buy: 49
         sell: -1
       cyan_glazed_terracotta:
         material: CYAN_GLAZED_TERRACOTTA
-        buy: 48.8
+        buy: 49
         sell: -1
       light_blue_glazed_terracotta:
         material: LIGHT_BLUE_GLAZED_TERRACOTTA
-        buy: 48.92
+        buy: 49
         sell: -1
       blue_glazed_terracotta:
         material: BLUE_GLAZED_TERRACOTTA
-        buy: 50.62
+        buy: 51
         sell: -1
       purple_glazed_terracotta:
         material: PURPLE_GLAZED_TERRACOTTA
-        buy: 48.94
+        buy: 49
         sell: -1
       magenta_glazed_terracotta:
         material: MAGENTA_GLAZED_TERRACOTTA
-        buy: 48.92
+        buy: 49
         sell: -1
       pink_glazed_terracotta:
         material: PINK_GLAZED_TERRACOTTA
-        buy: 48.92
+        buy: 49
         sell: -1
       glowstone:
         material: GLOWSTONE
-        buy: 58.8
+        buy: 80
         sell: -1
       shroomlight:
         material: SHROOMLIGHT
-        buy: 16
+        buy: 100
         sell: -1
       brain_coral_block:
         material: BRAIN_CORAL_BLOCK
-        buy: 32
+        buy: 80
         sell: -1
       bubble_coral_block:
         material: BUBBLE_CORAL_BLOCK
-        buy: 32
+        buy: 80
         sell: -1
       dead_brain_coral_block:
         material: DEAD_BRAIN_CORAL_BLOCK
-        buy: 32
+        buy: 40
         sell: -1
       dead_bubble_coral_block:
         material: DEAD_BUBBLE_CORAL_BLOCK
-        buy: 32
+        buy: 40
         sell: -1
       dead_fire_coral_block:
         material: DEAD_FIRE_CORAL_BLOCK
-        buy: 32
+        buy: 40
         sell: -1
       dead_horn_coral_block:
         material: DEAD_HORN_CORAL_BLOCK
-        buy: 32
+        buy: 40
         sell: -1
       dead_tube_coral_block:
         material: DEAD_TUBE_CORAL_BLOCK
-        buy: 32
+        buy: 40
         sell: -1
   page6:
     items:
       fire_coral_block:
         material: FIRE_CORAL_BLOCK
-        buy: 32
+        buy: 80
         sell: -1
       horn_coral_block:
         material: HORN_CORAL_BLOCK
-        buy: 32
+        buy: 80
         sell: -1
       tube_coral_block:
         material: TUBE_CORAL_BLOCK
-        buy: 32
+        buy: 80
         sell: -1
       quartz_block:
         material: QUARTZ_BLOCK
-        buy: 69.46
+        buy: 69
         sell: -1
       quartz_stairs:
         material: QUARTZ_STAIRS
-        buy: 72.94
+        buy: 73
         sell: -1
       quartz_slab:
         material: QUARTZ_SLAB
-        buy: 36.48
+        buy: 36
         sell: -1
       quartz_bricks:
         material: QUARTZ_BRICKS
-        buy: 72.94
+        buy: 73
         sell: -1
       chiseled_quartz_block:
         material: CHISELED_QUARTZ_BLOCK
-        buy: 72.94
+        buy: 73
         sell: -1
       quartz_pillar:
         material: QUARTZ_PILLAR
-        buy: 72.94
+        buy: 73
         sell: -1
       smooth_quartz:
         material: SMOOTH_QUARTZ
-        buy: 72.94
+        buy: 73
         sell: -1
       smooth_quartz_stairs:
         material: SMOOTH_QUARTZ_STAIRS
-        buy: 76.58
+        buy: 77
         sell: -1
       smooth_quartz_slab:
         material: SMOOTH_QUARTZ_SLAB
-        buy: 38.3
+        buy: 38
         sell: -1
       purpur_pillar:
         material: PURPUR_PILLAR
-        buy: 6.96
+        buy: 80
         sell: -1
       purpur_block:
         material: PURPUR_BLOCK
-        buy: 6.62
+        buy: 75
         sell: -1
       purpur_stairs:
         material: PURPUR_STAIRS
-        buy: 6.96
+        buy: 80
         sell: -1
       purpur_slab:
         material: PURPUR_SLAB
-        buy: 3.48
+        buy: 40
         sell: -1
       cut_copper:
         material: CUT_COPPER
-        buy: 8.12
+        buy: 8
         sell: -1
       waxed_copper_block:
         material: WAXED_COPPER_BLOCK
-        buy: 14.72
+        buy: 15
         sell: -1
       waxed_cut_copper:
         material: WAXED_CUT_COPPER
@@ -650,9 +586,9 @@ pages:
         sell: -1
       bookshelf:
         material: BOOKSHELF
-        buy: 238.24
+        buy: 238
         sell: -1
       jack_o_lantern:
         material: JACK_O_LANTERN
-        buy: 13.72
+        buy: 14
         sell: -1

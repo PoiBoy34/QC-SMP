@@ -1,0 +1,50 @@
+# Items interdits au marché /ah (AuctionHouse), copié par ./deploy.sh.
+# Le panneau s'en sert aussi : un item de cette liste en vente dans /shop est signalé comme problème grave.
+# Ajoute-les ici : ce qui est ajouté en jeu avec /ah blacklist est remplacé au prochain déploiement.
+blacklist:
+# Bannis par les règles du serveur
+- type: material
+  key: NETHERITE_HELMET
+- type: material
+  key: NETHERITE_CHESTPLATE
+- type: material
+  key: NETHERITE_LEGGINGS
+- type: material
+  key: NETHERITE_BOOTS
+- type: material
+  key: TOTEM_OF_UNDYING
+# Impossibles à obtenir en survie
+- type: material
+  key: SPAWNER
+- type: material
+  key: TRIAL_SPAWNER
+- type: material
+  key: VAULT
+- type: material
+  key: COMMAND_BLOCK
+- type: material
+  key: CHAIN_COMMAND_BLOCK
+- type: material
+  key: REPEATING_COMMAND_BLOCK
+- type: material
+  key: COMMAND_BLOCK_MINECART
+- type: material
+  key: STRUCTURE_BLOCK
+- type: material
+  key: STRUCTURE_VOID
+- type: material
+  key: JIGSAW
+- type: material
+  key: BARRIER
+- type: material
+  key: LIGHT
+- type: material
+  key: BEDROCK
+- type: material
+  key: END_PORTAL_FRAME
+- type: material
+  key: REINFORCED_DEEPSLATE
+- type: material
+  key: DEBUG_STICK
+- type: material
+  key: KNOWLEDGE_BOOK

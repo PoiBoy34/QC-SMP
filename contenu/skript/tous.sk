@@ -21,6 +21,12 @@ command /games:
 	trigger:
 		execute console command "dialog show %player's name% lqdm:jeux"
 
+command /argent:
+	aliases: boutique
+	description: Boutique, marché des joueurs et terrains
+	trigger:
+		execute console command "dialog show %player's name% lqdm:argent"
+
 command /noel:
 	aliases: christmas
 	description: L'événement de Noël

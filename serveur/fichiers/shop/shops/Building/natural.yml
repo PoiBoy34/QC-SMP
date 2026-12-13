@@ -8,11 +8,11 @@ pages:
         sell: -1
       coarse_dirt:
         material: COARSE_DIRT
-        buy: 11.56
+        buy: 12
         sell: -1
       rooted_dirt:
         material: ROOTED_DIRT
-        buy: 2
+        buy: 8
         sell: -1
       grass_block:
         material: GRASS_BLOCK
@@ -20,15 +20,15 @@ pages:
         sell: -1
       moss_block:
         material: MOSS_BLOCK
-        buy: 2
+        buy: 8
         sell: -1
       podzol:
         material: PODZOL
-        buy: 16
+        buy: 30
         sell: -1
       mycelium:
         material: MYCELIUM
-        buy: 16
+        buy: 80
         sell: -1
       sand:
         material: SAND
@@ -48,31 +48,31 @@ pages:
         sell: -1
       mud:
         material: MUD
-        buy: 6.38
+        buy: 6
         sell: -1
       packed_mud:
         material: PACKED_MUD
-        buy: 17.2
+        buy: 17
         sell: -1
       mud_bricks:
         material: MUD_BRICKS
-        buy: 18.06
+        buy: 18
         sell: -1
       mud_brick_stairs:
         material: MUD_BRICK_STAIRS
-        buy: 18.96
+        buy: 19
         sell: -1
       mud_brick_slab:
         material: MUD_BRICK_SLAB
-        buy: 9.48
+        buy: 9
         sell: -1
       crying_obsidian:
         material: CRYING_OBSIDIAN
-        buy: 125.0
+        buy: 300
         sell: -1
       obsidian:
         material: OBSIDIAN
-        buy: 62.5
+        buy: 100
         sell: -1
       netherrack:
         material: NETHERRACK
@@ -80,11 +80,11 @@ pages:
         sell: -1
       crimson_nylium:
         material: CRIMSON_NYLIUM
-        buy: 12
+        buy: 30
         sell: -1
       warped_nylium:
         material: WARPED_NYLIUM
-        buy: 12
+        buy: 30
         sell: -1
       soul_sand:
         material: SOUL_SAND
@@ -100,33 +100,33 @@ pages:
         sell: -1
       packed_ice:
         material: PACKED_ICE
-        buy: 27.0
+        buy: 40
         sell: -1
       blue_ice:
         material: BLUE_ICE
-        buy: 121.5
+        buy: 250
         sell: -1
       sea_lantern:
         material: SEA_LANTERN
-        buy: 132.3
+        buy: 300
         sell: -1
       snow_block:
         material: SNOW_BLOCK
-        buy: 25.2
+        buy: 25
         sell: -1
   page2:
     items:
       ochre_froglight:
         material: OCHRE_FROGLIGHT
-        buy: 12
+        buy: 250
         sell: -1
       pearlescent_froglight:
         material: PEARLESCENT_FROGLIGHT
-        buy: 12
+        buy: 250
         sell: -1
       verdant_froglight:
         material: VERDANT_FROGLIGHT
-        buy: 12
+        buy: 250
         sell: -1
       mangrove_roots:
         material: MANGROVE_ROOTS
@@ -142,7 +142,7 @@ pages:
         sell: -1
       azalea_leaves:
         material: AZALEA_LEAVES
-        buy: 6.3
+        buy: 6
         sell: -1
       birch_leaves:
         material: BIRCH_LEAVES
@@ -158,7 +158,7 @@ pages:
         sell: -1
       flowering_azalea_leaves:
         material: FLOWERING_AZALEA_LEAVES
-        buy: 6.3
+        buy: 6
         sell: -1
       jungle_leaves:
         material: JUNGLE_LEAVES
@@ -178,43 +178,43 @@ pages:
         sell: -1
       dripstone_block:
         material: DRIPSTONE_BLOCK
-        buy: 2
+        buy: 8
         sell: -1
       sponge:
         material: SPONGE
-        buy: 1050
+        buy: 2000
         sell: -1
       slime_block:
         material: SLIME_BLOCK
-        buy: 94.5
+        buy: 200
         sell: -1
       honey_block:
         material: HONEY_BLOCK
-        buy: 66.68
+        buy: 120
         sell: -1
       honeycomb_block:
         material: HONEYCOMB_BLOCK
-        buy: 26.46
+        buy: 26
         sell: -1
       magma_block:
         material: MAGMA_BLOCK
-        buy: 67.26
+        buy: 67
         sell: -1
       resin_bricks:
         material: RESIN_BRICKS
-        buy: 32.32
+        buy: 32
         sell: -1
       resin_brick_stairs:
         material: RESIN_BRICK_STAIRS
-        buy: 32.32
+        buy: 32
         sell: -1
       resin_brick_slab:
         material: RESIN_BRICK_SLAB
-        buy: 32.32
+        buy: 32
         sell: -1
       chiseled_sandstone:
         material: CHISELED_SANDSTONE
-        buy: 25.2
+        buy: 25
         sell: -1
       sandstone:
         material: SANDSTONE
@@ -222,87 +222,87 @@ pages:
         sell: -1
       sandstone_stairs:
         material: SANDSTONE_STAIRS
-        buy: 25.2
+        buy: 25
         sell: -1
       sandstone_slab:
         material: SANDSTONE_SLAB
-        buy: 12.6
+        buy: 13
         sell: -1
   page3:
     items:
       smooth_sandstone:
         material: SMOOTH_SANDSTONE
-        buy: 25.2
+        buy: 25
         sell: -1
       smooth_sandstone_stairs:
         material: SMOOTH_SANDSTONE_STAIRS
-        buy: 26.46
+        buy: 26
         sell: -1
       smooth_sandstone_slab:
         material: SMOOTH_SANDSTONE_SLAB
-        buy: 13.24
+        buy: 13
         sell: -1
       chiseled_red_sandstone:
         material: CHISELED_RED_SANDSTONE
-        buy: 70.56
+        buy: 71
         sell: -1
       red_sandstone:
         material: RED_SANDSTONE
-        buy: 67.2
+        buy: 67
         sell: -1
       red_sandstone_stairs:
         material: RED_SANDSTONE_STAIRS
-        buy: 70.56
+        buy: 71
         sell: -1
       red_sandstone_slab:
         material: RED_SANDSTONE_SLAB
-        buy: 35.28
+        buy: 35
         sell: -1
       smooth_red_sandstone:
         material: SMOOTH_RED_SANDSTONE
-        buy: 70.56
+        buy: 71
         sell: -1
       smooth_red_sandstone_stairs:
         material: SMOOTH_RED_SANDSTONE_STAIRS
-        buy: 74.1
+        buy: 74
         sell: -1
       smooth_red_sandstone_slab:
         material: SMOOTH_RED_SANDSTONE_SLAB
-        buy: 37.06
+        buy: 37
         sell: -1
       prismarine:
         material: PRISMARINE
-        buy: 58.8
+        buy: 59
         sell: -1
       prismarine_stairs:
         material: PRISMARINE_STAIRS
-        buy: 61.74
+        buy: 62
         sell: -1
       prismarine_slab:
         material: PRISMARINE_SLAB
-        buy: 30.88
+        buy: 31
         sell: -1
       prismarine_bricks:
         material: PRISMARINE_BRICKS
-        buy: 132.3
+        buy: 150
         sell: -1
       prismarine_brick_stairs:
         material: PRISMARINE_BRICK_STAIRS
-        buy: 138.92
+        buy: 139
         sell: -1
       prismarine_brick_slab:
         material: PRISMARINE_BRICK_SLAB
-        buy: 69.46
+        buy: 69
         sell: -1
       dark_prismarine:
         material: DARK_PRISMARINE
-        buy: 128.1
+        buy: 160
         sell: -1
       dark_prismarine_stairs:
         material: DARK_PRISMARINE_STAIRS
-        buy: 134.52
+        buy: 135
         sell: -1
       dark_prismarine_slab:
         material: DARK_PRISMARINE_SLAB
-        buy: 67.26
+        buy: 67
         sell: -1

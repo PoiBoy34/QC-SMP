@@ -36,15 +36,15 @@ pages:
         sell: -1
       mossy_cobblestone:
         material: MOSSY_COBBLESTONE
-        buy: 15.14
+        buy: 15
         sell: -1
       mossy_cobblestone_stairs:
         material: MOSSY_COBBLESTONE_STAIRS
-        buy: 15.94
+        buy: 16
         sell: -1
       mossy_cobblestone_slab:
         material: MOSSY_COBBLESTONE_SLAB
-        buy: 7.48
+        buy: 7
         sell: -1
       stone_bricks:
         material: STONE_BRICKS
@@ -60,15 +60,15 @@ pages:
         sell: -1
       mossy_stone_bricks:
         material: MOSSY_STONE_BRICKS
-        buy: 15.28
+        buy: 15
         sell: -1
       mossy_stone_brick_stairs:
         material: MOSSY_STONE_BRICK_STAIRS
-        buy: 16.1
+        buy: 16
         sell: -1
       mossy_stone_brick_slab:
         material: MOSSY_STONE_BRICK_SLAB
-        buy: 0.8
+        buy: 8
         sell: -1
       cracked_stone_bricks:
         material: CRACKED_STONE_BRICKS
@@ -252,7 +252,7 @@ pages:
         sell: -1
       gilded_blackstone:
         material: GILDED_BLACKSTONE
-        buy: 34
+        buy: 200
         sell: -1
       tuff:
         material: TUFF
@@ -304,11 +304,11 @@ pages:
         sell: -1
       polished_basalt:
         material: POLISHED_BASALT
-        buy: 6.86
+        buy: 7
         sell: -1
       smooth_basalt:
         material: SMOOTH_BASALT
-        buy: 6.86
+        buy: 7
         sell: -1
       nether_bricks:
         material: NETHER_BRICKS
@@ -332,47 +332,47 @@ pages:
         sell: -1
       red_nether_bricks:
         material: RED_NETHER_BRICKS
-        buy: 16.32
+        buy: 16
         sell: -1
       red_nether_brick_stairs:
         material: RED_NETHER_BRICK_STAIRS
-        buy: 17.12
+        buy: 17
         sell: -1
       red_nether_brick_slab:
         material: RED_NETHER_BRICK_SLAB
-        buy: 8.56
+        buy: 9
         sell: -1
   page4:
     items:
       end_stone:
         material: END_STONE
-        buy: 10
+        buy: 30
         sell: -1
       end_stone_bricks:
         material: END_STONE_BRICKS
-        buy: 10.5
+        buy: 32
         sell: -1
       end_stone_brick_stairs:
         material: END_STONE_BRICK_STAIRS
-        buy: 10.5
+        buy: 32
         sell: -1
       end_stone_brick_slab:
         material: END_STONE_BRICK_SLAB
-        buy: 5.26
+        buy: 16
         sell: -1
       calcite:
         material: CALCITE
-        buy: 4
+        buy: 8
         sell: -1
       bricks:
         material: BRICKS
-        buy: 185.22
+        buy: 45
         sell: -1
       brick_stairs:
         material: BRICK_STAIRS
-        buy: 194.5
+        buy: 45
         sell: -1
       brick_slab:
         material: BRICK_SLAB
-        buy: 97.26
+        buy: 23
         sell: -1

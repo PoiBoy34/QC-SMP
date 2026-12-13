@@ -4,7 +4,7 @@ pages:
     items:
       melon:
         material: MELON
-        buy: 75.6
+        buy: 76
         sell: -1
         stack-size: 4
       pumpkin:
@@ -14,7 +14,7 @@ pages:
         stack-size: 4
       cactus:
         material: CACTUS
-        buy: 0.8
+        buy: 8
         sell: -1
         stack-size: 4
       wheat:
@@ -34,17 +34,17 @@ pages:
         stack-size: 4
       kelp:
         material: KELP
-        buy: 0.8
+        buy: 4
         sell: -1
         stack-size: 4
       sugar_cane:
         material: SUGAR_CANE
-        buy: 0.8
+        buy: 4
         sell: -1
         stack-size: 4
       nether_wart:
         material: NETHER_WART
-        buy: 24
+        buy: 60
         sell: -1
         stack-size: 4
       beetroot:
@@ -59,27 +59,27 @@ pages:
         stack-size: 4
       glow_berries:
         material: GLOW_BERRIES
-        buy: 8
+        buy: 40
         sell: -1
         stack-size: 4
       honeycomb:
         material: HONEYCOMB
-        buy: 25.2
+        buy: 25
         sell: -1
         stack-size: 4
       sugar:
         material: SUGAR
-        buy: 0.88
+        buy: 4
         sell: -1
         stack-size: 4
       chorus_fruit:
         material: CHORUS_FRUIT
-        buy: 24
+        buy: 240
         sell: -1
         stack-size: 4
       bamboo:
         material: BAMBOO
-        buy: 0.8
+        buy: 4
         sell: -1
         stack-size: 4
       egg:
@@ -109,11 +109,11 @@ pages:
         sell: -1
       torchflower_seeds:
         material: TORCHFLOWER_SEEDS
-        buy: 41.0
+        buy: 750
         sell: -1
       pitcher_pod:
         material: PITCHER_POD
-        buy: 41.0
+        buy: 750
         sell: -1
       brown_mushroom:
         material: BROWN_MUSHROOM
@@ -135,26 +135,26 @@ pages:
     items:
       chorus_flower:
         material: CHORUS_FLOWER
-        buy: 2
+        buy: 750
         sell: -1
       hay_block:
         material: HAY_BLOCK
-        buy: 94.5
+        buy: 94
         sell: -1
       dried_kelp_block:
         material: DRIED_KELP_BLOCK
-        buy: 2
+        buy: 9
         sell: -1
       beehive:
         material: BEEHIVE
-        buy: 33.74
+        buy: 34
         sell: -1
       dried_kelp:
         material: DRIED_KELP
-        buy: 0.22
+        buy: 1
         sell: -1
       bone_meal:
         material: BONE_MEAL
-        buy: 134.4
+        buy: 134
         sell: -1
         stack-size: 32

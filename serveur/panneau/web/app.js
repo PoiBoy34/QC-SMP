@@ -107,7 +107,8 @@
   // --- Onglets --------------------------------------------------------------------------
   const chargeurs = {
     tableau: chargerTableau, joueurs: chargerJoueurs, admins: chargerAdmins,
-    console: ouvrirConsole, journaux: chargerJournaux, fichiers: chargerFichiers, mondes: chargerMondes, historique: chargerHistorique,
+    console: ouvrirConsole, journaux: chargerJournaux, fichiers: chargerFichiers, mondes: chargerMondes,
+    economie: chargerEconomie, historique: chargerHistorique,
   };
   function ouvrir(nom) {
     if (!chargeurs[nom]) nom = 'tableau';
@@ -529,6 +530,183 @@
     $('#avis-redemarrage').hidden = true;
   });
 
+  // --- Économie -------------------------------------------------------------------------
+  const eco = { d: null, lu: 0 };
+  const dollars = (n) => Math.round(n).toLocaleString('fr-CA') + ' $';
+  const prix = (n) => n.toLocaleString('fr-CA', { maximumFractionDigits: 2 }) + ' $';
+  const court = (n) => (Math.abs(n) >= 1e6 ? (n / 1e6).toLocaleString('fr-CA', { maximumFractionDigits: 1 }) + ' M'
+    : Math.abs(n) >= 1e4 ? (n / 1e3).toLocaleString('fr-CA', { maximumFractionDigits: 1 }) + ' k' : n.toLocaleString('fr-CA')) + ' $';
+  const ITEMS = {
+    DIAMOND: 'Diamant', EMERALD: 'Émeraude', GOLD_INGOT: "Lingot d'or", IRON_INGOT: 'Lingot de fer', COPPER_INGOT: 'Lingot de cuivre',
+    COAL: 'Charbon', LAPIS_LAZULI: 'Lapis-lazuli', REDSTONE: 'Redstone', QUARTZ: 'Quartz', NETHERITE_SCRAP: 'Fragment de netherite',
+    DIAMOND_BLOCK: 'Bloc de diamant', EMERALD_BLOCK: "Bloc d'émeraude", GOLD_BLOCK: "Bloc d'or", IRON_BLOCK: 'Bloc de fer',
+    COPPER_BLOCK: 'Bloc de cuivre', COAL_BLOCK: 'Bloc de charbon', LAPIS_BLOCK: 'Bloc de lapis', REDSTONE_BLOCK: 'Bloc de redstone',
+    SPONGE: 'Éponge', MOJANG_BANNER_PATTERN: 'Motif de bannière Mojang', PIGLIN_BANNER_PATTERN: 'Motif de bannière Piglin',
+    CREEPER_BANNER_PATTERN: 'Motif de bannière Creeper', FLOW_BANNER_PATTERN: 'Motif de bannière Flux',
+    GUSTER_BANNER_PATTERN: 'Motif de bannière Bourrasque', GLOBE_BANNER_PATTERN: 'Motif de bannière Globe',
+  };
+  const nomItem = (m) => ITEMS[m] || m.toLowerCase().replaceAll('_', ' ');
+  // Dans les alertes du serveur, les items sont écrits avec leur nom technique (GOLD_INGOT).
+  const avecNoms = (t) => t.replace(/\b[A-Z]{3,}(?:_[A-Z]+)*\b/g, nomItem);
+
+  function svg(tag, attrs = {}, ...enfants) {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    e.append(...enfants);
+    return e;
+  }
+  // Graduations rondes (1, 2 ou 5 × 10^n) qui couvrent [min, max], zéro compris.
+  function graduations(min, max) {
+    min = Math.min(0, min); max = Math.max(0, max);
+    if (min === max) max = 100;
+    const brut = (max - min) / 4, p = 10 ** Math.floor(Math.log10(brut));
+    const pas = Math.max(1, [1, 2, 5, 10].map((k) => k * p).find((k) => k >= brut));
+    const g = [];
+    for (let v = Math.floor(min / pas); v <= Math.ceil(max / pas); v++) g.push(v * pas);
+    return g;
+  }
+  // Cadre commun : axes, grille, infobulle. dessiner(x, y, s) trace les données ; trouver(px) donne le point survolé.
+  function graphe(zone, { valeurs, titre, dessiner, abscisses, trouver }) {
+    const L = Math.max(300, zone.clientWidth), H = 230, g = 68, d = 14, h = 12, b = 28;
+    const grad = graduations(Math.min(...valeurs), Math.max(...valeurs));
+    const bas = grad[0], haut = grad[grad.length - 1];
+    const x = (f) => g + f * (L - g - d);
+    const y = (v) => h + (haut - v) / (haut - bas) * (H - h - b);
+    const s = svg('svg', { viewBox: `0 0 ${L} ${H}`, width: L, height: H, role: 'img', 'aria-label': titre, tabindex: 0 });
+    for (const v of grad) {
+      s.append(svg('line', { x1: g, x2: L - d, y1: y(v), y2: y(v), class: v === 0 ? 'axe' : 'grille' }));
+      s.append(svg('text', { x: g - 8, y: y(v) + 4, 'text-anchor': 'end' }, court(v)));
+    }
+    for (const [f, texte, ancre] of abscisses(L)) s.append(svg('text', { x: x(f), y: H - 8, 'text-anchor': ancre || 'middle' }, texte));
+    dessiner(s, x, y);
+    const repere = svg('line', { y1: h, y2: H - b, class: 'repere', visibility: 'hidden' });
+    const point = svg('circle', { r: 5, class: 'point', visibility: 'hidden' });
+    s.append(repere, point);
+    const bulle = el('div', { class: 'bulle', hidden: true });
+    let courant = null;
+    const montrer = (t) => {
+      if (!t) return;
+      courant = t.i;
+      repere.setAttribute('x1', x(t.f)); repere.setAttribute('x2', x(t.f)); repere.setAttribute('visibility', 'visible');
+      if (t.v !== undefined) { point.setAttribute('cx', x(t.f)); point.setAttribute('cy', y(t.v)); point.setAttribute('visibility', 'visible'); }
+      bulle.replaceChildren(el('strong', { texte: t.valeur }), el('span', { class: 'discret', texte: t.quand }));
+      bulle.hidden = false;
+      bulle.style.left = Math.min(Math.max(0, x(t.f) - bulle.offsetWidth / 2), L - bulle.offsetWidth) + 'px';
+    };
+    const cacher = () => { bulle.hidden = true; courant = null; repere.setAttribute('visibility', 'hidden'); point.setAttribute('visibility', 'hidden'); };
+    s.addEventListener('pointermove', (e) => montrer(trouver({ f: (e.clientX - s.getBoundingClientRect().left - g) / (L - g - d) })));
+    s.addEventListener('pointerleave', cacher);
+    s.addEventListener('blur', cacher);
+    s.addEventListener('focus', () => montrer(trouver({ f: 1 })));
+    s.addEventListener('keydown', (e) => {
+      const pas = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (pas) { e.preventDefault(); montrer(trouver({ i: (courant ?? 0) + pas })); }
+    });
+    zone.replaceChildren(s, bulle);
+  }
+
+  function grapheTotal() {
+    const tout = eco.d.argent.courbe, zone = $('#graphe-total');
+    if (tout.length < 2) { zone.replaceChildren(el('p', { class: 'discret', texte: 'Personne n’a encore gagné d’argent.' })); return; }
+    const fin = tout[tout.length - 1][0], jours = Number($('#periode-economie').value);
+    const debut = jours ? Math.max(tout[0][0], fin - jours * 86400) : tout[0][0];
+    const avant = tout.filter((p) => p[0] < debut).pop();
+    const pts = [...(avant ? [[debut, avant[1]]] : []), ...tout.filter((p) => p[0] >= debut)];
+    const etendue = Math.max(1, fin - debut);
+    const f = (t) => (t - debut) / etendue;
+    const jour = (t) => new Date(t * 1000).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' });
+    const heure = (t) => new Date(t * 1000).toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+    graphe(zone, {
+      valeurs: pts.map((p) => p[1]), titre: 'Argent total des joueurs au fil du temps',
+      abscisses: (L) => {
+        const n = L < 500 ? 2 : 4;
+        return Array.from({ length: n + 1 }, (_, i) => {
+          const t = debut + etendue * i / n;
+          return [i / n, etendue > 3 * 86400 ? jour(t) : jour(t) + ' ' + heure(t), i === 0 ? 'start' : i === n ? 'end' : 'middle'];
+        });
+      },
+      dessiner: (s, x, y) => {
+        const trace = pts.map((p, i) => (i ? 'L' : 'M') + x(f(p[0])).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('');
+        s.append(svg('path', { d: trace + `L${x(1)} ${y(0)}L${x(0)} ${y(0)}Z`, class: 'aire' }), svg('path', { d: trace, class: 'courbe' }));
+      },
+      trouver: (q) => {
+        const i = q.i !== undefined ? Math.min(pts.length - 1, Math.max(0, q.i))
+          : pts.reduce((m, p, k) => (Math.abs(f(p[0]) - q.f) < Math.abs(f(pts[m][0]) - q.f) ? k : m), 0);
+        return { i, f: f(pts[i][0]), v: pts[i][1], valeur: dollars(pts[i][1]), quand: date(pts[i][0]) };
+      },
+    });
+  }
+
+  function grapheJours() {
+    const zone = $('#graphe-jours');
+    const j = eco.d.argent.jours.slice(zone.clientWidth < 500 ? -14 : -30), n = j.length;
+    const jour = (t) => new Date(t + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' });
+    graphe(zone, {
+      valeurs: j.map((p) => p[1]), titre: 'Argent créé ou détruit chaque jour',
+      abscisses: () => [0, Math.floor(n / 2), n - 1].map((i) => [(i + 0.5) / n, jour(j[i][0])]),
+      dessiner: (s, x, y) => {
+        const large = Math.min(24, x(1 / n) - x(0) - 2);
+        j.forEach(([, v], i) => {
+          if (!v) return;
+          const g = x((i + 0.5) / n) - large / 2, d = g + large, z = y(0), b = y(v), sens = v > 0 ? 1 : -1;
+          const r = Math.min(4, Math.abs(z - b), large / 2);
+          s.append(svg('path', { class: v > 0 ? 'cree' : 'detruit',
+            d: `M${g} ${z}V${b + sens * r}Q${g} ${b} ${g + r} ${b}H${d - r}Q${d} ${b} ${d} ${b + sens * r}V${z}Z` }));
+        });
+      },
+      trouver: (q) => {
+        const i = Math.min(n - 1, Math.max(0, q.i !== undefined ? q.i : Math.floor(q.f * n)));
+        return { i, f: (i + 0.5) / n, valeur: (j[i][1] > 0 ? '+' : '') + dollars(j[i][1]), quand: jour(j[i][0]) };
+      },
+    });
+  }
+
+  function dessinerEconomie() {
+    if (!eco.d || !eco.d.argent || $('#economie').hidden) return;
+    grapheTotal();
+    grapheJours();
+  }
+
+  async function chargerEconomie() {
+    try {
+      const d = eco.d = await api('economie');
+      eco.lu = Date.now();
+      const a = d.argent;
+      $('#economie-absente').hidden = !!(a && d.prix);
+      $('#economie-absente').textContent = !a && !d.prix
+        ? 'Les claims, l’argent et la boutique ne sont pas encore installés sur le SMP. Cet onglet se remplit tout seul après leur déploiement.'
+        : !a ? 'L’argent (OpenEco) n’est pas installé sur le SMP.' : 'La boutique (EconomyShopGUI) n’est pas installée sur le SMP.';
+      $('#economie-argent').hidden = !a;
+      $('#economie-prix').hidden = !d.prix && !d.alertes.length;
+      $('#periode-economie').hidden = !a;
+      const vide = (n) => [el('tr', {}, el('td', { colspan: n, class: 'discret', texte: 'Personne pour l’instant.' }))];
+      if (a) {
+        const auj = a.jours[a.jours.length - 1][1], sem = a.jours.slice(-7).reduce((n, j) => n + j[1], 0);
+        const signe = (n) => (n > 0 ? '+' : '') + dollars(n);
+        $('#tuiles-economie').replaceChildren(
+          tuile('Argent total', dollars(a.total), 'dans les poches des joueurs'),
+          tuile('Joueurs avec de l’argent', String(a.comptes), a.comptes ? 'en moyenne ' + dollars(a.total / a.comptes) : null),
+          tuile('Aujourd’hui', signe(auj), 'créé moins dépensé'), tuile('7 derniers jours', signe(sem), 'créé moins dépensé'));
+        $('#liste-riches').replaceChildren(...(a.riches.length ? a.riches.map(([n, s]) => el('tr', {}, el('td', { texte: n }),
+          el('td', { class: 'nombre', texte: dollars(s) }), el('td', { class: 'nombre', texte: Math.round(100 * s / a.total) + ' %' }))) : vide(3)));
+        $('#liste-gains').replaceChildren(...(a.gains_semaine.length ? a.gains_semaine.map(([n, s]) => el('tr', {}, el('td', { texte: n }),
+          el('td', { class: 'nombre', texte: dollars(s) }))) : vide(2)));
+      }
+      $('#alertes-economie').replaceChildren(...(d.alertes.length ? d.alertes.map((x) => el('div', { class: 'carte alerte' },
+        el('span', { class: 'badge ' + (x.niveau === 'grave' ? 'rouge' : 'or'), texte: x.niveau === 'grave' ? '✖ À corriger' : '⚠ Attention' }),
+        el('div', {}, el('strong', { texte: avecNoms(x.titre) }), el('p', { class: 'discret', texte: avecNoms(x.detail) })))) : [el('p', { class: 'discret', texte: 'Rien à signaler.' })]));
+      if (d.prix) {
+        const ligne = ([m, p]) => el('tr', {}, el('td', { texte: nomItem(m) }), el('td', { class: 'nombre', texte: prix(p) }));
+        $('#liste-ventes').replaceChildren(...d.prix.ventes.map(ligne));
+        $('#liste-chers').replaceChildren(...d.prix.chers.map(ligne));
+      }
+      dessinerEconomie();
+    } catch (e) { echec(e); }
+  }
+  $('#periode-economie').addEventListener('change', dessinerEconomie);
+  let attenteTaille;
+  window.addEventListener('resize', () => { clearTimeout(attenteTaille); attenteTaille = setTimeout(dessinerEconomie, 150); });
+
   // --- Historique -----------------------------------------------------------------------
   async function chargerHistorique() {
     try {
@@ -543,6 +721,7 @@
   setInterval(() => {
     if (document.hidden || $('#app').hidden) return;
     if (etat.onglet === 'tableau') chargerTableau();
+    if (etat.onglet === 'economie' && Date.now() - eco.lu > 60000) chargerEconomie();
     if (etat.onglet === 'mondes') chargerMondes(true);   // état réel : ouvert/bloqué, keepInventory
   }, 10000);
 

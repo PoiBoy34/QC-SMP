@@ -33,6 +33,7 @@
       <button data-onglet="journaux">Journaux</button>
       <button data-onglet="fichiers">Plugins et datapacks</button>
       <button data-onglet="mondes">Mondes</button>
+      <button data-onglet="economie">Économie</button>
       <button data-onglet="historique">Historique</button>
       <div class="bas-menu">
         <span id="compte-connecte" class="discret"></span>
@@ -137,6 +138,49 @@
         <div id="liste-mondes" class="liste"></div>
         <h3>Mondes mis de côté</h3>
         <div id="liste-retires" class="liste"></div>
+      </section>
+
+      <!-- Économie -->
+      <section id="economie" class="onglet" hidden>
+        <header class="titre"><h2>Économie du SMP</h2>
+          <select id="periode-economie" aria-label="Période du graphique">
+            <option value="1">24 heures</option><option value="7" selected>7 jours</option>
+            <option value="30">30 jours</option><option value="0">Depuis le début</option>
+          </select>
+        </header>
+        <p class="avis" id="economie-absente" hidden></p>
+        <div id="economie-argent">
+          <div class="tuiles" id="tuiles-economie"></div>
+          <div class="carte graphe">
+            <h3>Argent total des joueurs</h3>
+            <div id="graphe-total"></div>
+          </div>
+          <div class="carte graphe">
+            <h3>Argent créé ou détruit par jour</h3>
+            <p class="discret">Au-dessus de zéro, les ventes au shop dépassent les dépenses. En dessous, les joueurs dépensent plus (claims, shop).</p>
+            <div id="graphe-jours"></div>
+          </div>
+          <div class="deux-listes">
+            <div><h3>Les plus riches</h3><div class="table-defile"><table class="table"><thead><tr><th>Joueur</th><th class="nombre">Solde</th><th class="nombre">Part</th></tr></thead><tbody id="liste-riches"></tbody></table></div></div>
+            <div><h3>Ont le plus gagné en 7 jours</h3><div class="table-defile"><table class="table"><thead><tr><th>Joueur</th><th class="nombre">Gagné (shop et marché)</th></tr></thead><tbody id="liste-gains"></tbody></table></div></div>
+          </div>
+        </div>
+        <div id="economie-prix">
+          <h3>À surveiller</h3>
+          <div id="alertes-economie" class="liste"></div>
+          <div class="deux-listes">
+            <div><h3>Ce que le shop paie aux joueurs</h3><div class="table-defile"><table class="table"><thead><tr><th>Item</th><th class="nombre">Prix</th></tr></thead><tbody id="liste-ventes"></tbody></table></div></div>
+            <div><h3>Le plus cher à acheter</h3><div class="table-defile"><table class="table"><thead><tr><th>Item</th><th class="nombre">Prix</th></tr></thead><tbody id="liste-chers"></tbody></table></div></div>
+          </div>
+          <h3>Avant de changer un prix</h3>
+          <ul class="conseils">
+            <li>Le shop doit toujours <strong>vendre plus cher qu'il n'achète</strong>, même après fabrication, cuisson ou échange avec un villageois. Sinon, l'argent devient infini.</li>
+            <li>Un item qu'une <strong>ferme</strong> produit tout seul (fer, or, émeraudes) doit rester presque sans valeur. Le diamant se mine à la main : il peut valoir cher.</li>
+            <li>Si l'argent total monte sans arrêt, <strong>baisse ce que le shop paie</strong> au lieu de monter ses prix de vente.</li>
+            <li>Un item rare ou unique reste <strong>hors du shop</strong> : les joueurs se le vendent au marché, au prix qu'ils veulent.</li>
+            <li>Les prix se changent dans <code>serveur/fichiers/shop/shops/</code>, puis <code>python3 serveur/panneau/economie.py</code> les vérifie. Un changement fait en jeu est remplacé au prochain déploiement.</li>
+          </ul>
+        </div>
       </section>
 
       <!-- Historique -->

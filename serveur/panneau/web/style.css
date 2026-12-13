@@ -158,6 +158,34 @@ label { display: grid; gap: .3rem; font-weight: 600; text-align: left; }
 .actions-joueur { display: flex; flex-wrap: wrap; gap: .5rem; }
 .actions-joueur .ligne { width: 100%; }
 
+/* Économie */
+#economie-argent, #economie-prix { display: grid; gap: 1rem; min-width: 0; }
+.graphe { min-width: 0; }
+.graphe h3 { margin: 0 0 .5rem; }
+.graphe p { margin: 0 0 .5rem; }
+.graphe > div { position: relative; overflow: hidden; }
+.graphe svg { display: block; max-width: 100%; touch-action: pan-y; }
+.graphe svg:focus-visible { outline: 2px solid var(--bleu-clair); }
+.graphe text { fill: var(--discret); font-size: 12px; font-variant-numeric: tabular-nums; }
+.grille { stroke: var(--bord); }
+.axe { stroke: var(--discret); }
+.repere { stroke: var(--discret); pointer-events: none; }
+.courbe { fill: none; stroke: #3987e5; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.aire { fill: #3987e5; opacity: .1; }
+.point { fill: #3987e5; stroke: var(--carte); stroke-width: 2; pointer-events: none; }
+.cree { fill: #3987e5; }
+.detruit { fill: #e66767; }
+.bulle {
+  position: absolute; top: 0; display: grid; pointer-events: none; white-space: nowrap; font-size: .85rem;
+  background: var(--panneau); border: 1px solid var(--bord); border-radius: 8px; padding: .35rem .6rem;
+}
+.deux-listes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1rem; align-items: start; }
+.deux-listes h3 { margin-top: .4rem; }
+.table .nombre { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.alerte { display: flex; gap: .9rem; align-items: start; padding: .7rem 1rem; }
+.alerte p { margin: .15rem 0 0; overflow-wrap: anywhere; }
+.conseils { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; max-width: 75ch; }
+
 /* Notifications */
 .notes { position: fixed; bottom: 1rem; right: 1rem; display: grid; gap: .5rem; z-index: 10; max-width: min(28rem, calc(100% - 2rem)); }
 .note { background: var(--carte); border: 1px solid var(--bord); border-left: 4px solid var(--vert); border-radius: 8px; padding: .6rem .9rem; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }

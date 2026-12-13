@@ -4,7 +4,8 @@ Panneau de contrôle LQDM : gérer le réseau Minecraft depuis un navigateur.
 
 Tableau de bord (serveurs, mémoire, CPU, joueurs), joueurs (infos, statistiques, actions),
 admins, console en direct, journaux, plugins et datapacks (ajout par glisser-déposer),
-mondes (Nether et End : réinitialiser, activer, désactiver ; keepInventory par monde).
+mondes (Nether et End : réinitialiser, activer, désactiver ; keepInventory par monde),
+économie du SMP (argent total, joueurs les plus riches, prix à surveiller : economie.py).
 
 Tourne sur la VM (service systemd « lqdm-panneau », installé par deploy.sh), en HTTPS avec
 le certificat Let's Encrypt du domaine du jeu, joignable d'Internet : un compte et un mot de
@@ -25,9 +26,14 @@ import socket
 import sqlite3
 import ssl
 import subprocess
+import sys
 import threading
 import time
 import urllib.parse
+
+# Lancé avec « python3 -I » : le dossier du programme n'est pas dans le chemin d'import.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import economie     # noqa: E402
 
 BASE = pathlib.Path(os.environ.get('LQDM_BASE', '/opt/minecraft'))
 WEB = pathlib.Path(__file__).resolve().parent / 'web'
@@ -801,6 +807,9 @@ class Gestionnaire(http.server.BaseHTTPRequestHandler):
             if d.get('action') != 'infos':
                 noter(self.compte, d.get('action'), f"{d.get('joueur')} {d.get('valeur') or d.get('raison') or ''}".strip())
             return self.envoyer(200, {'sorties': action_joueur(d)})
+
+        if methode == 'GET' and route == ['economie']:
+            return self.envoyer(200, economie.etat(dossier('smp')))
 
         if methode == 'GET' and route == ['admins']:
             serveur = (serveurs_paper(en_marche=True) or [None])[0]

@@ -308,7 +308,7 @@
     owner: "{{ uid_mc }}"
     group: "{{ uid_mc }}"
     mode: "0750"
-  loop: [SimpleClaimSystem, SimpleClaimSystem/langs, openeco, EconomyShopGUI, AuctionHouse]
+  loop: [SimpleClaimSystem, SimpleClaimSystem/langs, openeco, EconomyShopGUI, AuctionHouse, AuctionHouse/data]
 
 - name: Claims et argent (SMP) — config
   ansible.builtin.copy:
@@ -326,6 +326,7 @@
     - { src: shop/shops, dest: EconomyShopGUI/ }
     - { src: marche/config.yml, dest: AuctionHouse/config.yml }
     - { src: marche/messages.yml, dest: AuctionHouse/messages.yml }
+    - { src: marche/blacklist.yml, dest: AuctionHouse/data/blacklist.yml }
 
 # --- Contenu du dépôt : menus, commandes et items (dossier contenu/) ------------
 - name: Contenu — datapack des menus (bouton du menu Échap, /menu)

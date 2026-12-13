@@ -39,6 +39,12 @@
         "menu": "homes"
       },
       {
+        "texte": "Argent et boutique",
+        "icone": "emerald",
+        "menu": "argent",
+        "info": "Boutique, marché des joueurs et terrains"
+      },
+      {
         "texte": "Rejoindre un ami",
         "icone": "lead",
         "menu": "tpa"
@@ -111,6 +117,61 @@
         "texte": "Retour à ma dernière position",
         "icone": "ender_eye",
         "commande": "back"
+      }
+    ]
+  },
+  "argent": {
+    "titre": "Argent et boutique",
+    "texte": [
+      "Sur le SMP : vends tes minerais à la boutique, fais des affaires",
+      "avec les autres joueurs et protège ton terrain."
+    ],
+    "colonnes": 2,
+    "boutons": [
+      {
+        "texte": "Boutique",
+        "icone": "chest",
+        "commande": "shop",
+        "info": "Vendre tes minerais, acheter des blocs et de la nourriture"
+      },
+      {
+        "texte": "Marché des joueurs",
+        "icone": "ender_chest",
+        "commande": "ah",
+        "info": "Ce que les autres joueurs vendent"
+      },
+      {
+        "texte": "Mettre un item en vente",
+        "icone": "gold_ingot",
+        "suggerer": "ah sell ",
+        "info": "Tiens l'item dans ta main, écris ton prix puis Entrée"
+      },
+      {
+        "texte": "Mon argent",
+        "icone": "emerald",
+        "commande": "bal"
+      },
+      {
+        "texte": "Payer un joueur",
+        "icone": "paper",
+        "suggerer": "pay ",
+        "info": "Écris son pseudo, un espace, le montant, puis Entrée"
+      },
+      {
+        "texte": "Les plus riches",
+        "icone": "diamond",
+        "commande": "baltop"
+      },
+      {
+        "texte": "Protéger ce chunk",
+        "icone": "shield",
+        "suggerer": "claim",
+        "info": "250 $ pour le premier, puis de plus en plus cher. Entrée pour payer"
+      },
+      {
+        "texte": "Mes terrains",
+        "icone": "filled_map",
+        "commande": "claim list"
       }
     ]
   },

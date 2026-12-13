@@ -4,12 +4,12 @@ pages:
     items:
       cookie:
         material: COOKIE
-        buy: 67.2
+        buy: 67
         sell: -1
         stack-size: 16
       bread:
         material: BREAD
-        buy: 504
+        buy: 240
         sell: -1
         stack-size: 16
       baked_potato:
@@ -19,37 +19,37 @@ pages:
         stack-size: 16
       cooked_beef:
         material: COOKED_BEEF
-        buy: 100.8
+        buy: 101
         sell: -1
         stack-size: 8
       cooked_mutton:
         material: COOKED_MUTTON
-        buy: 100.8
+        buy: 101
         sell: -1
         stack-size: 8
       cooked_porkchop:
         material: COOKED_PORKCHOP
-        buy: 100.8
+        buy: 101
         sell: -1
         stack-size: 8
       cooked_chicken:
         material: COOKED_CHICKEN
-        buy: 100.8
+        buy: 101
         sell: -1
         stack-size: 8
       cooked_cod:
         material: COOKED_COD
-        buy: 100.8
+        buy: 101
         sell: -1
         stack-size: 8
       cooked_salmon:
         material: COOKED_SALMON
-        buy: 100.8
+        buy: 101
         sell: -1
         stack-size: 8
       cooked_rabbit:
         material: COOKED_RABBIT
-        buy: 50.4
+        buy: 50
         sell: -1
         stack-size: 4
       apple:
@@ -59,21 +59,21 @@ pages:
         stack-size: 4
       pumpkin_pie:
         material: PUMPKIN_PIE
-        buy: 84.96
+        buy: 85
         sell: -1
         stack-size: 4
       golden_carrot:
         material: GOLDEN_CARROT
-        buy: 97.6
+        buy: 200
         sell: -1
         stack-size: 4
       glistering_melon_slice:
         material: GLISTERING_MELON_SLICE
-        buy: 16
+        buy: 50
         sell: -1
       honey_bottle:
         material: HONEY_BOTTLE
-        buy: 15.88
+        buy: 16
         sell: -1
       beef:
         material: BEEF
@@ -109,17 +109,17 @@ pages:
         sell: -1
       beetroot_soup:
         material: BEETROOT_SOUP
-        buy: 77.44
+        buy: 77
         sell: -1
       mushroom_stew:
         material: MUSHROOM_STEW
-        buy: 10.24
+        buy: 10
         sell: -1
       rabbit_stew:
         material: RABBIT_STEW
-        buy: 40.78
+        buy: 41
         sell: -1
       cake:
         material: CAKE
-        buy: 158.64
+        buy: 159
         sell: -1

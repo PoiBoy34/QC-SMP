@@ -4,7 +4,7 @@ pages:
     items:
       oak_wood:
         material: OAK_WOOD
-        buy: 8.4
+        buy: 8
         sell: -1
       oak_log:
         material: OAK_LOG
@@ -12,31 +12,31 @@ pages:
         sell: -1
       oak_planks:
         material: OAK_PLANKS
-        buy: 8.88
+        buy: 9
         sell: -1
         stack-size: 4
       oak_stairs:
         material: OAK_STAIRS
-        buy: 13.92
+        buy: 14
         sell: -1
         stack-size: 4
       oak_slab:
         material: OAK_SLAB
-        buy: 6.96
+        buy: 7
         sell: -1
         stack-size: 6
       oak_fence:
         material: OAK_FENCE
-        buy: 11.7
+        buy: 12
         sell: -1
         stack-size: 3
       oak_fence_gate:
         material: OAK_FENCE_GATE
-        buy: 9.5
+        buy: 10
         sell: -1
       spruce_wood:
         material: SPRUCE_WOOD
-        buy: 8.4
+        buy: 8
         sell: -1
       spruce_log:
         material: SPRUCE_LOG
@@ -44,31 +44,31 @@ pages:
         sell: -1
       spruce_planks:
         material: SPRUCE_PLANKS
-        buy: 8.88
+        buy: 9
         sell: -1
         stack-size: 4
       spruce_stairs:
         material: SPRUCE_STAIRS
-        buy: 13.92
+        buy: 14
         sell: -1
         stack-size: 4
       spruce_slab:
         material: SPRUCE_SLAB
-        buy: 6.96
+        buy: 7
         sell: -1
         stack-size: 6
       spruce_fence:
         material: SPRUCE_FENCE
-        buy: 11.7
+        buy: 12
         sell: -1
         stack-size: 3
       spruce_fence_gate:
         material: SPRUCE_FENCE_GATE
-        buy: 9.5
+        buy: 10
         sell: -1
       birch_wood:
         material: BIRCH_WOOD
-        buy: 8.4
+        buy: 8
         sell: -1
       birch_log:
         material: BIRCH_LOG
@@ -76,31 +76,31 @@ pages:
         sell: -1
       birch_planks:
         material: BIRCH_PLANKS
-        buy: 8.88
+        buy: 9
         sell: -1
         stack-size: 4
       birch_stairs:
         material: BIRCH_STAIRS
-        buy: 13.92
+        buy: 14
         sell: -1
         stack-size: 4
       birch_slab:
         material: BIRCH_SLAB
-        buy: 6.96
+        buy: 7
         sell: -1
         stack-size: 6
       birch_fence:
         material: BIRCH_FENCE
-        buy: 11.7
+        buy: 12
         sell: -1
         stack-size: 3
       birch_fence_gate:
         material: BIRCH_FENCE_GATE
-        buy: 9.5
+        buy: 10
         sell: -1
       jungle_wood:
         material: JUNGLE_WOOD
-        buy: 8.4
+        buy: 8
         sell: -1
       jungle_log:
         material: JUNGLE_LOG
@@ -108,33 +108,33 @@ pages:
         sell: -1
       jungle_planks:
         material: JUNGLE_PLANKS
-        buy: 8.88
+        buy: 9
         sell: -1
         stack-size: 4
       jungle_stairs:
         material: JUNGLE_STAIRS
-        buy: 13.92
+        buy: 14
         sell: -1
         stack-size: 4
       jungle_slab:
         material: JUNGLE_SLAB
-        buy: 6.96
+        buy: 7
         sell: -1
         stack-size: 6
       jungle_fence:
         material: JUNGLE_FENCE
-        buy: 11.7
+        buy: 12
         sell: -1
         stack-size: 3
       jungle_fence_gate:
         material: JUNGLE_FENCE_GATE
-        buy: 9.5
+        buy: 10
         sell: -1
   page2:
     items:
       acacia_wood:
         material: ACACIA_WOOD
-        buy: 8.4
+        buy: 8
         sell: -1
       acacia_log:
         material: ACACIA_LOG
@@ -142,31 +142,31 @@ pages:
         sell: -1
       acacia_planks:
         material: ACACIA_PLANKS
-        buy: 8.88
+        buy: 9
         sell: -1
         stack-size: 4
       acacia_stairs:
         material: ACACIA_STAIRS
-        buy: 13.92
+        buy: 14
         sell: -1
         stack-size: 4
       acacia_slab:
         material: ACACIA_SLAB
-        buy: 6.96
+        buy: 7
         sell: -1
         stack-size: 6
       acacia_fence:
         material: ACACIA_FENCE
-        buy: 11.7
+        buy: 12
         sell: -1
         stack-size: 3
       acacia_fence_gate:
         material: ACACIA_FENCE_GATE
-        buy: 9.5
+        buy: 10
         sell: -1
       dark_oak_wood:
         material: DARK_OAK_WOOD
-        buy: 8.4
+        buy: 8
         sell: -1
       dark_oak_log:
         material: DARK_OAK_LOG
@@ -174,31 +174,31 @@ pages:
         sell: -1
       dark_oak_planks:
         material: DARK_OAK_PLANKS
-        buy: 8.88
+        buy: 9
         sell: -1
         stack-size: 4
       dark_oak_stairs:
         material: DARK_OAK_STAIRS
-        buy: 13.92
+        buy: 14
         sell: -1
         stack-size: 4
       dark_oak_slab:
         material: DARK_OAK_SLAB
-        buy: 6.96
+        buy: 7
         sell: -1
         stack-size: 6
       dark_oak_fence:
         material: DARK_OAK_FENCE
-        buy: 11.7
+        buy: 12
         sell: -1
         stack-size: 3
       dark_oak_fence_gate:
         material: DARK_OAK_FENCE_GATE
-        buy: 9.5
+        buy: 10
         sell: -1
       mangrove_wood:
         material: MANGROVE_WOOD
-        buy: 8.4
+        buy: 8
         sell: -1
       mangrove_log:
         material: MANGROVE_LOG
@@ -206,7 +206,7 @@ pages:
         sell: -1
       mangrove_planks:
         material: MANGROVE_PLANKS
-        buy: 6.32
+        buy: 6
         sell: -1
         stack-size: 4
       mangrove_stairs:
@@ -216,21 +216,21 @@ pages:
         stack-size: 4
       mangrove_slab:
         material: MANGROVE_SLAB
-        buy: 5.04
+        buy: 5
         sell: -1
         stack-size: 6
       mangrove_fence:
         material: MANGROVE_FENCE
-        buy: 11.7
+        buy: 12
         sell: -1
         stack-size: 3
       mangrove_fence_gate:
         material: MANGROVE_FENCE_GATE
-        buy: 9.5
+        buy: 10
         sell: -1
       cherry_wood:
         material: CHERRY_WOOD
-        buy: 8.4
+        buy: 8
         sell: -1
       cherry_log:
         material: CHERRY_LOG
@@ -238,7 +238,7 @@ pages:
         sell: -1
       cherry_planks:
         material: CHERRY_PLANKS
-        buy: 6.32
+        buy: 6
         sell: -1
         stack-size: 4
       cherry_stairs:
@@ -248,23 +248,23 @@ pages:
         stack-size: 4
       cherry_slab:
         material: CHERRY_SLAB
-        buy: 5.04
+        buy: 5
         sell: -1
         stack-size: 6
       cherry_fence:
         material: CHERRY_FENCE
-        buy: 11.7
+        buy: 12
         sell: -1
         stack-size: 3
       cherry_fence_gate:
         material: CHERRY_FENCE_GATE
-        buy: 9.5
+        buy: 10
         sell: -1
   page3:
     items:
       pale_oak_wood:
         material: PALE_OAK_WOOD
-        buy: 8.4
+        buy: 8
         sell: -1
       pale_oak_log:
         material: PALE_OAK_LOG
@@ -272,44 +272,44 @@ pages:
         sell: -1
       pale_oak_planks:
         material: PALE_OAK_PLANKS
-        buy: 8.88
+        buy: 9
         sell: -1
         stack-size: 4
       pale_oak_stairs:
         material: PALE_OAK_STAIRS
-        buy: 13.92
+        buy: 14
         sell: -1
         stack-size: 4
       pale_oak_slab:
         material: PALE_OAK_SLAB
-        buy: 6.96
+        buy: 7
         sell: -1
         stack-size: 6
       pale_oak_fence:
         material: PALE_OAK_FENCE
-        buy: 11.7
+        buy: 12
         sell: -1
         stack-size: 3
       pale_oak_fence_gate:
         material: PALE_OAK_FENCE_GATE
-        buy: 9.5
+        buy: 10
         sell: -1
       bamboo_mosaic:
         material: BAMBOO_MOSAIC
-        buy: 1.1
+        buy: 5
         sell: -1
       bamboo_block:
         material: BAMBOO_BLOCK
-        buy: 1.9
+        buy: 9
         sell: -1
       bamboo_planks:
         material: BAMBOO_PLANKS
-        buy: 4
+        buy: 20
         sell: -1
         stack-size: 4
       bamboo_stairs:
         material: BAMBOO_STAIRS
-        buy: 6.32
+        buy: 6
         sell: -1
         stack-size: 4
       bamboo_slab:
@@ -319,16 +319,16 @@ pages:
         stack-size: 6
       bamboo_fence:
         material: BAMBOO_FENCE
-        buy: 6.6
+        buy: 7
         sell: -1
         stack-size: 3
       bamboo_fence_gate:
         material: BAMBOO_FENCE_GATE
-        buy: 6.96
+        buy: 7
         sell: -1
       crimson_hyphae:
         material: CRIMSON_HYPHAE
-        buy: 8.4
+        buy: 8
         sell: -1
       crimson_stem:
         material: CRIMSON_STEM
@@ -336,7 +336,7 @@ pages:
         sell: -1
       crimson_planks:
         material: CRIMSON_PLANKS
-        buy: 6.32
+        buy: 6
         sell: -1
         stack-size: 4
       crimson_stairs:
@@ -346,21 +346,21 @@ pages:
         stack-size: 4
       crimson_slab:
         material: CRIMSON_SLAB
-        buy: 5.04
+        buy: 5
         sell: -1
         stack-size: 6
       crimson_fence:
         material: CRIMSON_FENCE
-        buy: 11.7
+        buy: 12
         sell: -1
         stack-size: 3
       crimson_fence_gate:
         material: CRIMSON_FENCE_GATE
-        buy: 9.5
+        buy: 10
         sell: -1
       warped_hyphae:
         material: WARPED_HYPHAE
-        buy: 8.4
+        buy: 8
         sell: -1
       warped_stem:
         material: WARPED_STEM
@@ -368,7 +368,7 @@ pages:
         sell: -1
       warped_planks:
         material: WARPED_PLANKS
-        buy: 6.32
+        buy: 6
         sell: -1
         stack-size: 4
       warped_stairs:
@@ -378,15 +378,15 @@ pages:
         stack-size: 4
       warped_slab:
         material: WARPED_SLAB
-        buy: 5.04
+        buy: 5
         sell: -1
         stack-size: 6
       warped_fence:
         material: WARPED_FENCE
-        buy: 11.7
+        buy: 12
         sell: -1
         stack-size: 3
       warped_fence_gate:
         material: WARPED_FENCE_GATE
-        buy: 9.5
+        buy: 10
         sell: -1

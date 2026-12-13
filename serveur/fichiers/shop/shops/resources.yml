@@ -10,11 +10,11 @@ pages:
       emerald:
         material: EMERALD
         buy: -1
-        sell: 5
+        sell: 1
       gold_ingot:
         material: GOLD_INGOT
         buy: -1
-        sell: 4
+        sell: 1
       iron_ingot:
         material: IRON_INGOT
         buy: -1
@@ -50,11 +50,11 @@ pages:
       emerald_block:
         material: EMERALD_BLOCK
         buy: -1
-        sell: 45
+        sell: 9
       gold_block:
         material: GOLD_BLOCK
         buy: -1
-        sell: 36
+        sell: 9
       iron_block:
         material: IRON_BLOCK
         buy: -1
