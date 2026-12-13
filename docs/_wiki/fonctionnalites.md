@@ -31,6 +31,8 @@ Le détail, avec les délais : [Homes et téléportation](/wiki/homes-et-telepor
 
 ## En survie
 
+- **De l'argent du jeu** : vends tes minerais dans `/shop`, fais des affaires avec les autres
+  joueurs dans `/ah` et protège ton terrain avec `/claim`. [Argent, boutique et terrains](/wiki/claims-et-argent/).
 - **Ton coffre de l'Ender partout** : `/ec` l'ouvre sans avoir à en poser un.
 - **Un End plus difficile** : Endermen du Néant, Gardes du Dragon et une surprise à la mort du dragon.
 - **Une seule masse** sur tout le serveur, avec sa propre recette.

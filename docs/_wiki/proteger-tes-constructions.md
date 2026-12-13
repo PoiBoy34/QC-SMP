@@ -16,6 +16,11 @@ remettre comme avant. Et le grief est interdit ([règle 2](/wiki/regles/)).
 - **Note tes coordonnées** (en haut à gauche de l'écran sur console et téléphone, touche
   <kbd>F3</kbd> sur PC) : elles aideront l'équipe si un jour il y a un problème.
 
+## Protéger ton terrain
+
+Avec `/claim`, les autres ne peuvent plus casser, construire ni ouvrir tes coffres dans le chunk où
+tu te trouves. Le premier coûte 250 $ d'argent du jeu. Comment faire : [Argent, boutique et terrains](/wiki/claims-et-argent/).
+
 ## Garder tes affaires à l'abri
 
 - Ne donne tes coordonnées qu'aux amis en qui tu as confiance.

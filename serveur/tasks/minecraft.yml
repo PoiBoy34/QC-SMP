@@ -571,7 +571,10 @@
   ansible.builtin.command: docker compose restart {{ item }}
   args:
     chdir: "{{ base }}"
-  loop: "{{ contenu_datapack.results | selectattr('changed') | map(attribute='item.0.nom') | unique }}"
+  # serveurs_paper ne contient plus les serveurs arrêtés exprès : « restart » les rallumerait.
+  loop: >-
+    {{ contenu_datapack.results | selectattr('changed') | map(attribute='item.0.nom') | unique
+       | intersect(serveurs_paper | map(attribute='nom')) }}
   changed_when: true
 
 - name: Contenu — recharger les scripts modifiés

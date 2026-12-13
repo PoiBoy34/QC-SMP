@@ -26,6 +26,7 @@ commandes : un clic et c'est parti.
 | Mini-jeux | La liste des mini-jeux |
 | Téléportation aléatoire | Un endroit au hasard dans la survie (`/rtp`) |
 | Homes | Tes homes : y aller, en créer un, revenir à ta dernière position |
+| Argent et boutique | La boutique, le marché des joueurs, ton argent et tes terrains (`/argent`) |
 | Rejoindre un ami | Demander à aller chez un ami, ou le faire venir (`/tpa`) |
 | Règles | Les règles du serveur |
 | Discord | Ouvre le Discord du serveur |

@@ -3,9 +3,7 @@ title: "Argent, boutique et terrains"
 categorie: Le serveur
 ordre: 5
 description: "Gagner de l'argent, la boutique /shop, le marché des joueurs /ah et protéger ton terrain avec /claim."
-# Page masquée : retirer la ligne « published: false » quand tout est installé et testé sur le SMP.
 # Prix à garder pareils : serveur/fichiers/shop/shops/resources.yml et serveur/fichiers/claims/config.yml.
-published: false
 ---
 Sur le SMP, tu gagnes de l'argent du jeu en vendant tes minerais. Il sert à acheter des blocs, à faire
 des affaires avec les autres joueurs et à **protéger ton terrain**. Tout le monde commence à 0 $.

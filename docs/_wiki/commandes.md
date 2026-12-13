@@ -62,6 +62,24 @@ Le guide complet : [Le vocal de proximité](/wiki/vocal/).
 
 Les délais et les astuces : [Homes et téléportation](/wiki/homes-et-teleportation/).
 
+## Argent et terrains (survie)
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `/argent` | Ouvre le menu Argent et boutique |
+| `/shop` | La boutique du serveur |
+| `/sellall inventory` | Vend tous les minerais de ton inventaire |
+| `/ah` | Le marché des joueurs |
+| `/ah sell <prix>` | Met en vente ce que tu tiens dans la main |
+| `/bal` | Ton solde |
+| `/pay <pseudo> <montant>` | Envoie de l'argent à un joueur |
+| `/baltop` | Les joueurs les plus riches |
+| `/claim` | Protège le chunk où tu es (250 $ pour le premier) |
+| `/claim add <pseudo>` | Donne accès à un ami |
+| `/unclaim` | Abandonne le terrain, sans remboursement |
+
+Les prix et toutes les commandes : [Argent, boutique et terrains](/wiki/claims-et-argent/).
+
 ## Autres commandes de survie
 
 | Commande | Ce qu'elle fait |
