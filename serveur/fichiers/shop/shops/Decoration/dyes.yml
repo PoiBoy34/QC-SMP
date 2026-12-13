@@ -1,0 +1,178 @@
+# Admin shop du SMP (EconomyShopGUI), copié par ./deploy.sh. buy = prix payé par le joueur, sell = prix reçu, pour « stack-size » items (1 sinon), -1 = impossible.
+pages:
+  page1:
+    items:
+      white_dye:
+        material: WHITE_DYE
+        buy: 13.04
+        sell: -1
+        stack-size: 4
+      light_gray_dye:
+        material: LIGHT_GRAY_DYE
+        buy: 8.4
+        sell: -1
+        stack-size: 4
+      gray_dye:
+        material: GRAY_DYE
+        buy: 28.96
+        sell: -1
+        stack-size: 4
+      black_dye:
+        material: BLACK_DYE
+        buy: 42
+        sell: -1
+        stack-size: 4
+      brown_dye:
+        material: BROWN_DYE
+        buy: 50.4
+        sell: -1
+        stack-size: 4
+      red_dye:
+        material: RED_DYE
+        buy: 8.4
+        sell: -1
+        stack-size: 4
+      orange_dye:
+        material: ORANGE_DYE
+        buy: 8.4
+        sell: -1
+        stack-size: 4
+      yellow_dye:
+        material: YELLOW_DYE
+        buy: 5.6
+        sell: -1
+        stack-size: 4
+      lime_dye:
+        material: LIME_DYE
+        buy: 50.4
+        sell: -1
+        stack-size: 4
+      green_dye:
+        material: GREEN_DYE
+        buy: 0.88
+        sell: -1
+        stack-size: 4
+      cyan_dye:
+        material: CYAN_DYE
+        buy: 4.88
+        sell: -1
+        stack-size: 4
+      light_blue_dye:
+        material: LIGHT_BLUE_DYE
+        buy: 8.4
+        sell: -1
+        stack-size: 4
+      blue_dye:
+        material: BLUE_DYE
+        buy: 8.4
+        sell: -1
+        stack-size: 4
+      purple_dye:
+        material: PURPLE_DYE
+        buy: 8.88
+        sell: -1
+        stack-size: 4
+      magenta_dye:
+        material: MAGENTA_DYE
+        buy: 8.4
+        sell: -1
+        stack-size: 4
+      pink_dye:
+        material: PINK_DYE
+        buy: 8.4
+        sell: -1
+        stack-size: 4
+      ink_sac:
+        material: INK_SAC
+        buy: 10
+        sell: -1
+      glow_ink_sac:
+        material: GLOW_INK_SAC
+        buy: 11.0
+        sell: -1
+      poppy:
+        material: POPPY
+        buy: 2
+        sell: -1
+      dandelion:
+        material: DANDELION
+        buy: 2
+        sell: -1
+      allium:
+        material: ALLIUM
+        buy: 2
+        sell: -1
+      azure_bluet:
+        material: AZURE_BLUET
+        buy: 2
+        sell: -1
+      cornflower:
+        material: CORNFLOWER
+        buy: 2
+        sell: -1
+      blue_orchid:
+        material: BLUE_ORCHID
+        buy: 2
+        sell: -1
+      lily_of_the_valley:
+        material: LILY_OF_THE_VALLEY
+        buy: 2
+        sell: -1
+      oxeye_daisy:
+        material: OXEYE_DAISY
+        buy: 2
+        sell: -1
+      orange_tulip:
+        material: ORANGE_TULIP
+        buy: 2
+        sell: -1
+      pink_tulip:
+        material: PINK_TULIP
+        buy: 2
+        sell: -1
+  page2:
+    items:
+      red_tulip:
+        material: RED_TULIP
+        buy: 2
+        sell: -1
+      white_tulip:
+        material: WHITE_TULIP
+        buy: 2
+        sell: -1
+      sunflower:
+        material: SUNFLOWER
+        buy: 2
+        sell: -1
+      lilac:
+        material: LILAC
+        buy: 2
+        sell: -1
+      rose_bush:
+        material: ROSE_BUSH
+        buy: 2
+        sell: -1
+      peony:
+        material: PEONY
+        buy: 2
+        sell: -1
+      wither_rose:
+        material: WITHER_ROSE
+        buy: 4
+        sell: -1
+      torchflower:
+        material: TORCHFLOWER
+        buy: 41.5
+        sell: -1
+      pitcher_plant:
+        material: PITCHER_PLANT
+        buy: 41.5
+        sell: -1
+      lily_pad:
+        material: LILY_PAD
+        buy: 56
+        sell: -1
+      pink_petals:
+        material: PINK_PETALS
+        buy: 2
+        sell: -1

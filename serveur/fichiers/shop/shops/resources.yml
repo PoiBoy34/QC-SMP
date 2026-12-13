@@ -1,0 +1,77 @@
+# Admin shop du SMP (EconomyShopGUI), copié par ./deploy.sh. buy = prix payé par le joueur, sell = prix reçu, pour « stack-size » items (1 sinon), -1 = impossible.
+pages:
+  page1:
+    gui-rows: 5
+    items:
+      diamond:
+        material: DIAMOND
+        buy: -1
+        sell: 100
+      emerald:
+        material: EMERALD
+        buy: -1
+        sell: 5
+      gold_ingot:
+        material: GOLD_INGOT
+        buy: -1
+        sell: 4
+      iron_ingot:
+        material: IRON_INGOT
+        buy: -1
+        sell: 3
+      copper_ingot:
+        material: COPPER_INGOT
+        buy: -1
+        sell: 1
+      coal:
+        material: COAL
+        buy: -1
+        sell: 1
+      lapis_lazuli:
+        material: LAPIS_LAZULI
+        buy: -1
+        sell: 1
+      redstone:
+        material: REDSTONE
+        buy: -1
+        sell: 1
+      quartz:
+        material: QUARTZ
+        buy: -1
+        sell: 1
+      netherite_scrap:
+        material: NETHERITE_SCRAP
+        buy: -1
+        sell: 300
+      diamond_block:
+        material: DIAMOND_BLOCK
+        buy: -1
+        sell: 900
+      emerald_block:
+        material: EMERALD_BLOCK
+        buy: -1
+        sell: 45
+      gold_block:
+        material: GOLD_BLOCK
+        buy: -1
+        sell: 36
+      iron_block:
+        material: IRON_BLOCK
+        buy: -1
+        sell: 27
+      copper_block:
+        material: COPPER_BLOCK
+        buy: -1
+        sell: 9
+      coal_block:
+        material: COAL_BLOCK
+        buy: -1
+        sell: 9
+      lapis_block:
+        material: LAPIS_BLOCK
+        buy: -1
+        sell: 9
+      redstone_block:
+        material: REDSTONE_BLOCK
+        buy: -1
+        sell: 9

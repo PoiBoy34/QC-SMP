@@ -8,6 +8,7 @@ netbird_url: ""
 liste_blanche: true
 moderateurs: []             # pseudos du groupe LuckPerms « modo » (config.yml)
 administrateurs: []         # pseudos du groupe LuckPerms « admin » (config.yml)
+batisseurs: []              # groupe LuckPerms « batisseur » : pseudos, ou UUID pour un joueur Bedrock (config.yml)
 crack: false                 # true : versions crack acceptées (VeloAuth + PicoLimbo), voir config.yml
 taille_lobby: 300
 xbox_retirer_amis_inactifs: false
@@ -51,6 +52,14 @@ url_openaudiomc: https://github.com/Mindgamesnl/OpenAudioMc/releases/download/6.
 # JEI (modpack) : depuis 1.21.2, le serveur n'envoie plus ses recettes ; sans ce pont, JEI affiche les recettes
 # vanilla (armure en netherite, masse…) et un avertissement dans le tchat. Paper 26.3 + Java 25, licence MIT.
 url_jeipaperbridge: https://hangarcdn.papermc.io/plugins/MaxXLive/JEIPaperBridge/versions/26.3-0004/PAPER/JEIPaperBridge-26.3-0004.jar
+
+# Claims et argent du SMP (versions figées : les prix et la protection en dépendent). Config : fichiers/claims,
+# fichiers/economie, fichiers/shop (/shop) et fichiers/marche (/ah). VaultUnlocked relie l'argent aux autres plugins.
+url_claims: https://cdn.modrinth.com/data/80Ke0mYG/versions/5RytAq1s/SimpleClaimSystem.jar
+url_economie: https://cdn.modrinth.com/data/ygCWx7VX/versions/HeBlxneg/OpenEco-1.8.0-snapshot.jar
+url_vault: https://cdn.modrinth.com/data/ayRaM8J7/versions/m3BBeOb5/VaultUnlocked-2.21.0.jar
+url_shop: https://cdn.modrinth.com/data/khsXZqla/versions/hgq1ZuDM/EconomyShopGUI-7.4.0.jar
+url_marche: https://cdn.modrinth.com/data/scEbl04C/versions/xro14Xhm/AuctionHouse-1.5.8.jar
 
 # Pont Discord (tchat du jeu ↔ salon Discord) : version figée, sa config est traduite pour elle
 url_velocitydiscord: https://github.com/fooooooooooooooo/VelocityDiscord/releases/download/2.0.0/VelocityDiscord-2.0.0.jar

@@ -1,0 +1,21 @@
+# Admin shop du SMP (EconomyShopGUI), copié par ./deploy.sh. buy = prix payé par le joueur, sell = prix reçu, pour « stack-size » items (1 sinon), -1 = impossible.
+enable: true
+title: '&8&lDéco'
+slot: 22
+item:
+  displayname: '&9&lDéco'
+  material: TUBE_CORAL
+fill-item:
+  material: GRAY_STAINED_GLASS_PANE
+  displayname: ' '
+nav-bar:
+  mode: SELF
+  fill-item:
+    material: GRAY_STAINED_GLASS_PANE
+    displayname: ' '
+  items:
+    back:
+      material: ARROW
+      name: '%translations-back%'
+      action: BACK
+      slot: 9

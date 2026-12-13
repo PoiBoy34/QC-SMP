@@ -1,0 +1,15 @@
+# Admin shop du SMP (EconomyShopGUI), copié par ./deploy.sh. buy = prix payé par le joueur, sell = prix reçu, pour « stack-size » items (1 sinon), -1 = impossible.
+pages:
+  page1:
+    gui-rows: 3
+    items:
+      wheat:
+        material: WHEAT
+        displayname: '&f&lPlantes'
+        section: crops
+        slot: 12
+      cooked_beef:
+        material: COOKED_BEEF
+        displayname: '&f&lNourriture'
+        section: food
+        slot: 16

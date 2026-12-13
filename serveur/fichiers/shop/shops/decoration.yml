@@ -1,0 +1,15 @@
+# Admin shop du SMP (EconomyShopGUI), copié par ./deploy.sh. buy = prix payé par le joueur, sell = prix reçu, pour « stack-size » items (1 sinon), -1 = impossible.
+pages:
+  page1:
+    gui-rows: 3
+    items:
+      blue_candle:
+        material: BLUE_CANDLE
+        displayname: '&f&lDéco'
+        section: decorative
+        slot: 12
+      rose_bush:
+        material: ROSE_BUSH
+        displayname: '&f&lTeintures'
+        section: dyes
+        slot: 16

@@ -300,6 +300,33 @@
     mode: "0640"
   register: xmas_config
 
+# Claims (SimpleClaimSystem) et argent (OpenEco) : lus au démarrage du SMP.
+- name: Claims et argent (SMP) — dossiers de config
+  ansible.builtin.file:
+    path: "{{ base }}/serveurs/smp/plugins/{{ item }}"
+    state: directory
+    owner: "{{ uid_mc }}"
+    group: "{{ uid_mc }}"
+    mode: "0750"
+  loop: [SimpleClaimSystem, SimpleClaimSystem/langs, openeco, EconomyShopGUI, AuctionHouse]
+
+- name: Claims et argent (SMP) — config
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/fichiers/{{ item.src }}"
+    dest: "{{ base }}/serveurs/smp/plugins/{{ item.dest }}"
+    owner: "{{ uid_mc }}"
+    group: "{{ uid_mc }}"
+    mode: "0640"
+  loop:
+    - { src: claims/config.yml, dest: SimpleClaimSystem/config.yml }
+    - { src: claims/fr_QC.yml, dest: SimpleClaimSystem/langs/fr_QC.yml }
+    - { src: economie/config.yml, dest: openeco/config.yml }
+    - { src: shop/config.yml, dest: EconomyShopGUI/config.yml }
+    - { src: shop/sections, dest: EconomyShopGUI/ }
+    - { src: shop/shops, dest: EconomyShopGUI/ }
+    - { src: marche/config.yml, dest: AuctionHouse/config.yml }
+    - { src: marche/messages.yml, dest: AuctionHouse/messages.yml }
+
 # --- Contenu du dépôt : menus, commandes et items (dossier contenu/) ------------
 - name: Contenu — datapack des menus (bouton du menu Échap, /menu)
   ansible.builtin.copy:
@@ -319,6 +346,7 @@
       {{ scripts_lqdm | default([])
          + [[item.nom, 'tous.sk'], [item.nom, 'admin.sk'], [item.nom, 'appareil.sk'], [item.nom, 'spawn.sk' if item.type == 'spawn' else 'pas-spawn.sk']]
          + ([[item.nom, 'pas-smp.sk']] if item.type != 'smp' else [])
+         + ([[item.nom, 'batisseur.sk']] if item.type == 'spawn' else [])
          + ([[item.nom, 'noel.sk'], [item.nom, 'noel-boss.sk'], [item.nom, 'smp.sk']] if item.type == 'smp' else []) }}
   loop: "{{ serveurs_paper }}"
   loop_control:
@@ -711,8 +739,28 @@
              spark.tps spark.healthreport; do
       lp "group modo permission set $p true"
     done
+    # batisseur : créatif au spawn avec /crea (contenu/skript/batisseur.sk). Droits valables sur le serveur spawn seulement.
+    lp "creategroup batisseur"
+    for p in lqdm.batisseur worldguard.region.bypass.world; do
+      lp "group batisseur permission set $p true server=spawn"
+    done
+    {% for nom in batisseurs %}
+    lp "user {{ nom }} parent add batisseur"
+    {% endfor %}
     for p in lqdm.admin coreprotect.rollback coreprotect.restore spark; do
       lp "group admin permission set $p true"
+    done
+    # Claims : ce que les joueurs peuvent faire. Refusé : ban, kick et fly (un claim ne doit pas servir de refuge en
+    # combat), rayon, ajout de chunk et fusion (ils contourneraient le prix croissant).
+    for p in scs.command.claim scs.command.claims scs.command.unclaim 'scs.setting.*' \
+             scs.command.claim.main scs.command.claim.add scs.command.claim.remove scs.command.claim.members \
+             scs.command.claim.settings scs.command.claim.see scs.command.claim.list scs.command.claim.map \
+             scs.command.claim.tp scs.command.claim.setspawn scs.command.claim.setname scs.command.claim.setdesc \
+             scs.command.claim.sell scs.command.claim.cancel scs.command.claim.buy; do
+      lp "group default permission set $p true"
+    done
+    for p in ban unban bans kick fly autofly radius addchunk autoaddchunk merge; do
+      lp "group default permission set scs.command.claim.$p false"
     done
     {% for nom in moderateurs %}
     lp "user {{ nom }} parent add modo"

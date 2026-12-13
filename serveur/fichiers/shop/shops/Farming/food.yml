@@ -1,0 +1,125 @@
+# Admin shop du SMP (EconomyShopGUI), copié par ./deploy.sh. buy = prix payé par le joueur, sell = prix reçu, pour « stack-size » items (1 sinon), -1 = impossible.
+pages:
+  page1:
+    items:
+      cookie:
+        material: COOKIE
+        buy: 67.2
+        sell: -1
+        stack-size: 16
+      bread:
+        material: BREAD
+        buy: 504
+        sell: -1
+        stack-size: 16
+      baked_potato:
+        material: BAKED_POTATO
+        buy: 168
+        sell: -1
+        stack-size: 16
+      cooked_beef:
+        material: COOKED_BEEF
+        buy: 100.8
+        sell: -1
+        stack-size: 8
+      cooked_mutton:
+        material: COOKED_MUTTON
+        buy: 100.8
+        sell: -1
+        stack-size: 8
+      cooked_porkchop:
+        material: COOKED_PORKCHOP
+        buy: 100.8
+        sell: -1
+        stack-size: 8
+      cooked_chicken:
+        material: COOKED_CHICKEN
+        buy: 100.8
+        sell: -1
+        stack-size: 8
+      cooked_cod:
+        material: COOKED_COD
+        buy: 100.8
+        sell: -1
+        stack-size: 8
+      cooked_salmon:
+        material: COOKED_SALMON
+        buy: 100.8
+        sell: -1
+        stack-size: 8
+      cooked_rabbit:
+        material: COOKED_RABBIT
+        buy: 50.4
+        sell: -1
+        stack-size: 4
+      apple:
+        material: APPLE
+        buy: 80
+        sell: -1
+        stack-size: 4
+      pumpkin_pie:
+        material: PUMPKIN_PIE
+        buy: 84.96
+        sell: -1
+        stack-size: 4
+      golden_carrot:
+        material: GOLDEN_CARROT
+        buy: 97.6
+        sell: -1
+        stack-size: 4
+      glistering_melon_slice:
+        material: GLISTERING_MELON_SLICE
+        buy: 16
+        sell: -1
+      honey_bottle:
+        material: HONEY_BOTTLE
+        buy: 15.88
+        sell: -1
+      beef:
+        material: BEEF
+        buy: 12
+        sell: -1
+      mutton:
+        material: MUTTON
+        buy: 12
+        sell: -1
+      chicken:
+        material: CHICKEN
+        buy: 12
+        sell: -1
+      porkchop:
+        material: PORKCHOP
+        buy: 12
+        sell: -1
+      rabbit:
+        material: RABBIT
+        buy: 12
+        sell: -1
+      cod:
+        material: COD
+        buy: 12
+        sell: -1
+      salmon:
+        material: SALMON
+        buy: 12
+        sell: -1
+      melon_slice:
+        material: MELON_SLICE
+        buy: 2
+        sell: -1
+      beetroot_soup:
+        material: BEETROOT_SOUP
+        buy: 77.44
+        sell: -1
+      mushroom_stew:
+        material: MUSHROOM_STEW
+        buy: 10.24
+        sell: -1
+      rabbit_stew:
+        material: RABBIT_STEW
+        buy: 40.78
+        sell: -1
+      cake:
+        material: CAKE
+        buy: 158.64
+        sell: -1

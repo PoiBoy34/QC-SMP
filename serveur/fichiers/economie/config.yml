@@ -1,0 +1,348 @@
+# Argent du SMP (OpenEco), copié par ./deploy.sh. Basé sur la config d'origine du plugin.
+# Copyright 2026 alexisbinh
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+currencies:
+  # Preferred multi-currency config. OpenEco will migrate legacy currency.*
+  # keys into this layout on startup/reload and remove the old section.
+  default: openeco
+  definitions:
+    openeco:
+      name-singular: "Dollar"
+      name-plural: "Dollars"
+      # Number of decimal places (0-8)
+      decimal-digits: 2
+      # Balance given to new accounts
+      starting-balance: 0.00   # 0 : avec les versions crack, un solde de départ se multiplierait avec des faux comptes
+      # Maximum balance a player can hold (-1 = unlimited)
+      max-balance: -1
+      # Available placeholders: <amount>, <name>, <currency>. <amount> is required.
+      format: "<amount> $"
+      grouping: false
+      # Separators must each be exactly one different character.
+      decimal-separator: "."
+      grouping-separator: ","
+
+storage:
+  # Backend to use: sqlite, h2, mysql, mariadb, or postgresql
+  # Changing backend or file name does not move data by itself; use /openecomigrate sqlitetomysql (see docs/migration.md).
+  type: sqlite
+  sqlite:
+    file: economy.db
+  h2:
+    # File name (without extension); H2 appends .mv.db automatically
+    file: economy
+  mysql:
+    host: localhost
+    port: 3306
+    database: openeco
+    username: root
+    password: ""
+    # Number of concurrent database connections (remote backends only)
+    pool-size: 10
+    connection-timeout-seconds: 10
+    # preferred, disabled, required, verify-ca, or verify-full
+    ssl-mode: preferred
+    # Optional full JDBC URL override. When set, host/port/database/ssl-mode are ignored.
+    jdbc-url: ""
+  mariadb:
+    host: localhost
+    port: 3306
+    database: openeco
+    username: root
+    password: ""
+    pool-size: 10
+    connection-timeout-seconds: 10
+    # disabled, trust, verify-ca, or verify-full
+    ssl-mode: disabled
+    jdbc-url: ""
+  postgresql:
+    host: localhost
+    port: 5432
+    database: openeco
+    username: postgres
+    password: ""
+    pool-size: 10
+    connection-timeout-seconds: 10
+    # disable, allow, prefer, require, verify-ca, or verify-full
+    ssl-mode: prefer
+    jdbc-url: ""
+  migration:
+    # Optional local backup source when the server already runs on a remote backend.
+    # Leave source-folder and source-file empty to migrate from the active local database.
+    source-type: sqlite
+    source-folder: ""
+    source-file: ""
+
+persistence:
+  # Seconds between automatic background saves. Must be greater than 0.
+  # Lower values reduce worst-case data loss after a crash but increase write pressure.
+  autosave-interval-seconds: 30
+
+# Account loading policy. Changing mode or lazy cache retention requires a restart.
+account-loading:
+  # lazy loads accounts on demand; eager loads every account at startup.
+  mode: lazy
+  lazy:
+    cache:
+      # Retain clean offline accounts for reuse. Online and in-flight accounts are always retained.
+      enabled: true
+      # Retain at most this many inactive clean accounts when possible.
+      maximum-size: 50000
+      # Evict inactive clean accounts after this many idle minutes.
+      expire-after-access-minutes: 30
+
+pay:
+  # Cooldown between /pay uses in seconds (0 = disabled)
+  cooldown-seconds: 0
+  # Percentage of the sent amount deducted as tax (0.0 = disabled)
+  tax-percent: 0.0
+  # Where the tax goes: burn removes it from the economy, treasury credits it to
+  # the server-owned account below (hidden from /baltop and tab completion).
+  tax-destination: burn
+  # Name of the treasury account when tax-destination is treasury (max 16 chars).
+  treasury-account-name: "Server-Treasury"
+  # Payments of at least this amount need a second confirmation click (0 = disabled)
+  confirm-above: 0
+  # Seconds a pending /pay confirmation stays valid
+  confirm-timeout-seconds: 30
+  # Minimum amount a player can pay in one transaction (0 = no minimum)
+  # Raising this helps suppress spammy micro-transfers on live servers.
+  min-amount: 0.01
+
+notifications:
+  offline-payments:
+    # Tell players on join how many payments they received while offline.
+    enabled: true
+    # Maximum number of individual payments listed (the rest are summarised).
+    max-lines: 5
+    # Ignore payments older than this many days.
+    max-age-days: 30
+
+baltop:
+  # Must be greater than 0
+  page-size: 10
+  # Seconds between background refreshes of dirty leaderboard snapshots
+  refresh-interval-seconds: 30
+  # Account names or UUIDs hidden from /baltop, the top placeholders, and the
+  # leaderboard API. Name matching ignores case. System accounts such as the
+  # treasury are always hidden.
+  excluded-accounts: []
+
+history:
+  # Must be greater than 0
+  page-size: 10
+  # Number of days to keep transaction history (<= 0 = keep forever, no pruning)
+  # Transactions older than this will be deleted automatically once per day.
+  retention-days: -1
+
+ui:
+  dialogs:
+    # Paper dialog menus (Minecraft 1.21.7+) for /balance, /baltop, /history and the
+    # /pay confirmation prompt. Servers without the Dialog API always use chat.
+    enabled: true
+    # Per-command switches. Set one to false to keep chat output for that command
+    # while the other menus stay dialogs.
+    menus:
+      balance: true
+      baltop: true
+      history: true
+      pay: true
+    # Width of every dialog button, in pixels (1-1024).
+    button-width: 100
+    # Buttons per row for menus with several buttons (1-9).
+    button-columns: 2
+    # Whether players can dismiss dialogs with Escape.
+    can-close-with-escape: true
+    # Show the Close button on /balance, /baltop and /history dialogs.
+    close-button: true
+    # Show the History / Top Balances shortcuts on the self /balance dialog.
+    balance-shortcuts: true
+  chat:
+    # Clickable [Prev]/[Next] page links under /baltop and /history chat pages.
+    clickable-pagination: true
+
+commands:
+  # Turn commands off or rename them. The defaults below match what OpenEco ships with.
+  # Requires a restart to take effect: /eco reload does not re-register commands.
+  #
+  # Per command:
+  #   enabled: false removes the command completely (including its aliases).
+  #   name:    the main command, without the slash (letters, digits, '_' and '-').
+  #   aliases: extra names for the same command; [] for none.
+  # Disabling "eco" also removes /eco reload, so changing this file then needs a restart.
+  # Permissions are not affected by renaming.
+
+  # Namespace for the always-available long form, e.g. /openeco:pay. Handy when another plugin
+  # has already taken /pay: the long form keeps working either way.
+  fallback-prefix: openeco
+
+  balance:
+    enabled: true
+    name: balance
+    aliases: [bal, money]
+  baltop:
+    enabled: true
+    name: baltop
+    aliases: [balancetop, moneytop]
+  pay:
+    enabled: true
+    name: pay
+    aliases: []
+  eco:
+    enabled: true
+    name: eco
+    aliases: [economy]
+  history:
+    enabled: true
+    name: history
+    aliases: [txhistory, ecohistory]
+  openecomigrate:
+    enabled: true
+    name: openecomigrate
+    aliases: []
+
+cross-server:
+  # Enable proxy-assisted account handoff sync for networks running multiple backend servers
+  # behind a Velocity or BungeeCord proxy that share the same remote database
+  # (MySQL / MariaDB / PostgreSQL only).
+  #
+  # When enabled:
+  #   - Each player's account is flushed to the shared database when they leave a backend.
+  #   - Each player's account is re-read from the shared database before they finish joining.
+  #   - The openeco:sync plugin messaging channel is registered so the optional
+  #     openeco-proxy Velocity addon can trigger targeted flush/refresh requests.
+  #
+  # This is a handoff sync, not a real-time distributed ledger:
+  #   - balances are not broadcast live to every backend
+  #   - simultaneous writes to the same account from multiple live servers are still unsafe
+  #   - SQLite and H2 are not supported for this mode
+  #
+  # Requires a restart to take effect after toggling.
+  # Do NOT enable this on single-server setups — it adds unnecessary DB round-trips.
+  enabled: false
+
+messages:
+  no-permission: "<red>You don't have permission to do that."
+  console-player-only: "<red>Console must specify a player name."
+  account-not-found: "<red>Aucun compte pour : <yellow><player>"
+  account-sync-failed: "<red>Your economy account could not be synchronized. Contact an administrator if economy features do not work."
+  login-storage-error: "<red>Your economy account could not be loaded. Please try joining again later."
+  storage-error: "<red>Economy storage is temporarily unavailable. Please try again."
+  account-name-conflict: "<red>Your economy account could not use the name <yellow><player><red> because it is already linked to another account. Contact an administrator."
+  self-pay: "<red>Tu ne peux pas te payer toi-même."
+  insufficient-funds: "<red>Tu n'as pas assez d'argent."
+  unknown-currency: "<red>The selected currency is not available right now."
+  pay-balance-limit: "<red><player> has reached the maximum balance and cannot receive more money."
+  pay-too-low: "<red>Minimum payment amount is <yellow><min><red>."
+  pay-cancelled: "<red>The payment was cancelled by a plugin."
+  invalid-amount: "<red>Invalid amount. <gray><reason>"
+  negative-amount: "<red>Amount must be greater than zero. <gray><reason>"
+
+  balance-usage: "<red>Usage: /<command> [player] [currency]"
+  balance-self: "<green>Ton solde : <yellow><balance>"
+  balance-other: "<green>Solde de <player> : <yellow><balance>"
+
+  pay-usage: "<red>Usage : /<command> <player> <amount>"
+  pay-sent: "<green>Tu as payé <yellow><amount> <green>à <yellow><player><green>."
+  pay-tax: "<gray>(Tax deducted: <yellow><tax><gray>)"
+  pay-received: "<green><yellow><player> <green>t'a envoyé <yellow><amount><green>."
+  pay-cooldown: "<red>Please wait <yellow><seconds>s <red>before paying again."
+  pay-confirm-required: "<yellow>Send <white><amount> <yellow>to <white><player><yellow>? They receive <white><received><yellow>. <confirm> <gray>(or run the command again within <seconds>s)"
+
+  eco-usage: "<red>Usage: /<command> <give|take|set|reset|delete|freeze|unfreeze|rename|reload> <player> [amount] [currency]"
+  eco-delete-usage: "<red>Usage: /<command> delete <player>"
+  eco-freeze-usage: "<red>Usage: /<command> freeze <player>"
+  eco-unfreeze-usage: "<red>Usage: /<command> unfreeze <player>"
+  eco-rename-usage: "<red>Usage: /<command> rename <player> <newname>"
+  eco-reset-usage: "<red>Usage: /<command> reset <player> [currency]"
+  eco-amount-usage: "<red>Usage: /<command> <subcommand> <player> <amount> [currency]"
+  eco-unknown-subcommand: "<red>Unknown subcommand. Use: give, take, set, reset, delete, freeze, unfreeze, rename, reload."
+  eco-failed: "<red>Failed: <gray><reason>"
+  eco-give: "<green>Gave <yellow><amount> <green>to <yellow><player><green>. New balance: <yellow><balance>"
+  eco-give-failed: "<red>Failed to give money to <yellow><player><red>."
+  eco-take: "<green>Took <yellow><amount> <green>from <yellow><player><green>. New balance: <yellow><balance>"
+  eco-take-failed: "<red>Failed to take money from <yellow><player><red>. They may not have enough funds."
+  eco-set: "<green>Set <yellow><player><green>'s balance to <yellow><balance><green>."
+  eco-set-failed: "<red>Failed to set balance for <yellow><player><red>."
+  eco-balance-limit: "<red><player> would exceed the maximum balance of <yellow><limit><red>."
+  eco-delete: "<green>Deleted <yellow><player><green>'s account."
+  eco-delete-failed: "<red>Failed to delete <yellow><player><red>'s account."
+  eco-freeze: "<green>Frozen <yellow><player><green>'s account."
+  eco-unfreeze: "<green>Unfrozen <yellow><player><green>'s account."
+  eco-freeze-failed: "<red>Failed to freeze <yellow><player><red>'s account."
+  eco-unfreeze-failed: "<red>Failed to unfreeze <yellow><player><red>'s account."
+  account-frozen: "<red>This account is frozen and cannot perform transactions."
+  eco-reset: "<green>Reset <yellow><player><green>'s balance to <yellow><balance><green>."
+  eco-reload: "<green>openeco configuration reloaded."
+  eco-reload-failed: "<red>Configuration reload failed. Check the server console for the invalid option."
+  eco-rename: "<green>Renamed <yellow><old_name><green>'s account to <yellow><new_name><green>."
+  eco-rename-name-in-use: "<red>The name <yellow><new_name><red> is already taken."
+  eco-rename-invalid: "<red>Invalid name: <yellow><new_name><red>."
+  eco-rename-failed: "<red>Failed to rename <yellow><player><red>'s account."
+  eco-system-account-protected: "<red>That account is managed by the server and cannot be renamed, deleted, or frozen."
+
+  baltop-usage: "<red>Usage: /<command> [page] [currency]"
+  baltop-header: "<gold><bold>--- Balance Top (page <page>/<total>) ---</bold></gold>"
+  baltop-entry: "<yellow>#<rank> <green><player><gray>: <yellow><balance>"
+
+  history-usage: "<red>Usage: /<command> [self|player] [page] [currency]"
+  history-header: "<gold><bold>--- <player>'s History (page <page>/<total>) ---</bold></gold>"
+  history-empty: "<gray>No transactions found."
+  history-error: "<red>Failed to load transaction history. Please try again later."
+  history-give: "<dark_gray>[<date>] <green>+<amount> <gray>(given by admin)"
+  history-take: "<dark_gray>[<date>] <red>-<amount> <gray>(taken by admin)"
+  history-set: "<dark_gray>[<date>] <yellow>set <gray>to <yellow><balance> <gray>(admin)"
+  history-reset: "<dark_gray>[<date>] <yellow>reset <gray>to <yellow><balance> <gray>(reset)"
+  history-pay-sent: "<dark_gray>[<date>] <red>-<amount> <gray>(paid to <white><counterpart><gray>)"
+  history-pay-received: "<dark_gray>[<date>] <green>+<amount> <gray>(from <white><counterpart><gray>)"
+  history-exchange-out: "<dark_gray>[<date>] <red>-<amount> <gray>(converted) <gray><note>"
+  history-exchange-in: "<dark_gray>[<date>] <green>+<amount> <gray>(converted) <gray><note>"
+  history-tax: "<dark_gray>[<date>] <green>+<amount> <gray>(tax from <white><counterpart><gray>)"
+  history-custom: "<dark_gray>[<date>] <aqua><kind> <yellow><amount> <gray>(<details>)"
+
+  # Dialog menus (Paper 1.21.7+). Titles, buttons and the /pay confirmation body;
+  # <player>, <amount>, <received> and <seconds> match the chat equivalents.
+  dialog-balance-title: "<gold><bold>Ton argent</bold></gold>"
+  dialog-baltop-title: "<gold><bold>Les plus riches</bold></gold>"
+  dialog-history-title: "<gold><bold>Historique</bold></gold>"
+  dialog-pay-title: "<gold><bold>Confirm Payment</bold></gold>"
+  dialog-prev: "<aqua>« Prev"
+  dialog-next: "<aqua>Next »"
+  dialog-close: "<gray>Fermer"
+  dialog-confirm: "<green>Confirm"
+  dialog-cancel: "<red>Cancel"
+  dialog-history-shortcut: "<yellow>Historique"
+  dialog-baltop-shortcut: "<yellow>Les plus riches"
+  pay-confirm-dialog: "<yellow>Send <white><amount> <yellow>to <white><player><yellow>? They receive <white><received><yellow>. <gray>This confirmation expires in <seconds>s."
+  # Hover tooltips for dialog buttons. Set to '' to show no tooltip.
+  dialog-prev-tooltip: ""
+  dialog-next-tooltip: ""
+  dialog-close-tooltip: ""
+  dialog-confirm-tooltip: "<gray>Click to confirm this payment"
+  dialog-cancel-tooltip: ""
+  dialog-history-shortcut-tooltip: ""
+  dialog-baltop-shortcut-tooltip: ""
+
+  # Chat fallback extras: empty leaderboard line and clickable page navigation.
+  baltop-empty: "<gray>No balances to show yet."
+  baltop-nav: "<prev> <dark_gray>| <next>"
+  history-nav: "<prev> <dark_gray>| <next>"
+
+  offline-payments-header: "<gold>While you were offline you received <yellow><count> <gold>payment(s):"
+  offline-payments-entry: "<dark_gray>[<date>] <green>+<amount> <gray>from <white><player>"
+  offline-payments-more: "<gray>... and <yellow><count> <gray>more. Use /history to see all of them."
+
+# Internal schema version used by OpenEco config migration. Do not remove unless resetting migrations.
+config-version: 1

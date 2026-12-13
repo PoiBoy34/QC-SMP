@@ -1,0 +1,378 @@
+# Admin shop du SMP (EconomyShopGUI), copié par ./deploy.sh. buy = prix payé par le joueur, sell = prix reçu, pour « stack-size » items (1 sinon), -1 = impossible.
+pages:
+  page1:
+    items:
+      stone:
+        material: STONE
+        buy: 1.44
+        sell: -1
+      stone_stairs:
+        material: STONE_STAIRS
+        buy: 1.5
+        sell: -1
+      stone_slab:
+        material: STONE_SLAB
+        buy: 0.76
+        sell: -1
+      smooth_stone:
+        material: SMOOTH_STONE
+        buy: 1.5
+        sell: -1
+      smooth_stone_slab:
+        material: SMOOTH_STONE_SLAB
+        buy: 0.8
+        sell: -1
+      cobblestone:
+        material: COBBLESTONE
+        buy: 1.36
+        sell: -1
+      cobblestone_stairs:
+        material: COBBLESTONE_STAIRS
+        buy: 1.44
+        sell: -1
+      cobblestone_slab:
+        material: COBBLESTONE_SLAB
+        buy: 0.72
+        sell: -1
+      mossy_cobblestone:
+        material: MOSSY_COBBLESTONE
+        buy: 15.14
+        sell: -1
+      mossy_cobblestone_stairs:
+        material: MOSSY_COBBLESTONE_STAIRS
+        buy: 15.94
+        sell: -1
+      mossy_cobblestone_slab:
+        material: MOSSY_COBBLESTONE_SLAB
+        buy: 7.48
+        sell: -1
+      stone_bricks:
+        material: STONE_BRICKS
+        buy: 1.5
+        sell: -1
+      stone_brick_stairs:
+        material: STONE_BRICK_STAIRS
+        buy: 1.5
+        sell: -1
+      stone_brick_slab:
+        material: STONE_BRICK_SLAB
+        buy: 0.76
+        sell: -1
+      mossy_stone_bricks:
+        material: MOSSY_STONE_BRICKS
+        buy: 15.28
+        sell: -1
+      mossy_stone_brick_stairs:
+        material: MOSSY_STONE_BRICK_STAIRS
+        buy: 16.1
+        sell: -1
+      mossy_stone_brick_slab:
+        material: MOSSY_STONE_BRICK_SLAB
+        buy: 0.8
+        sell: -1
+      cracked_stone_bricks:
+        material: CRACKED_STONE_BRICKS
+        buy: 1.58
+        sell: -1
+      chiseled_stone_bricks:
+        material: CHISELED_STONE_BRICKS
+        buy: 1.5
+        sell: -1
+      andesite:
+        material: ANDESITE
+        buy: 1.44
+        sell: -1
+      andesite_stairs:
+        material: ANDESITE_STAIRS
+        buy: 1.5
+        sell: -1
+      andesite_slab:
+        material: ANDESITE_SLAB
+        buy: 0.76
+        sell: -1
+      polished_andesite:
+        material: POLISHED_ANDESITE
+        buy: 1.5
+        sell: -1
+      polished_andesite_stairs:
+        material: POLISHED_ANDESITE_STAIRS
+        buy: 1.5
+        sell: -1
+      polished_andesite_slab:
+        material: POLISHED_ANDESITE_SLAB
+        buy: 0.76
+        sell: -1
+      diorite:
+        material: DIORITE
+        buy: 1.44
+        sell: -1
+      diorite_stairs:
+        material: DIORITE_STAIRS
+        buy: 1.5
+        sell: -1
+      diorite_slab:
+        material: DIORITE_SLAB
+        buy: 0.76
+        sell: -1
+  page2:
+    items:
+      polished_diorite:
+        material: POLISHED_DIORITE
+        buy: 1.5
+        sell: -1
+      polished_diorite_stairs:
+        material: POLISHED_DIORITE_STAIRS
+        buy: 1.5
+        sell: -1
+      polished_diorite_slab:
+        material: POLISHED_DIORITE_SLAB
+        buy: 0.76
+        sell: -1
+      granite:
+        material: GRANITE
+        buy: 1.44
+        sell: -1
+      granite_stairs:
+        material: GRANITE_STAIRS
+        buy: 1.5
+        sell: -1
+      granite_slab:
+        material: GRANITE_SLAB
+        buy: 0.76
+        sell: -1
+      polished_granite:
+        material: POLISHED_GRANITE
+        buy: 1.5
+        sell: -1
+      polished_granite_stairs:
+        material: POLISHED_GRANITE_STAIRS
+        buy: 1.5
+        sell: -1
+      polished_granite_slab:
+        material: POLISHED_GRANITE_SLAB
+        buy: 0.76
+        sell: -1
+      deepslate:
+        material: DEEPSLATE
+        buy: 1.44
+        sell: -1
+      cobbled_deepslate:
+        material: COBBLED_DEEPSLATE
+        buy: 1.36
+        sell: -1
+      cobbled_deepslate_stairs:
+        material: COBBLED_DEEPSLATE_STAIRS
+        buy: 1.44
+        sell: -1
+      cobbled_deepslate_slab:
+        material: COBBLED_DEEPSLATE_SLAB
+        buy: 0.72
+        sell: -1
+      deepslate_bricks:
+        material: DEEPSLATE_BRICKS
+        buy: 1.5
+        sell: -1
+      deepslate_brick_stairs:
+        material: DEEPSLATE_BRICK_STAIRS
+        buy: 1.58
+        sell: -1
+      deepslate_brick_slab:
+        material: DEEPSLATE_BRICK_SLAB
+        buy: 0.8
+        sell: -1
+      deepslate_tiles:
+        material: DEEPSLATE_TILES
+        buy: 1.58
+        sell: -1
+      deepslate_tile_stairs:
+        material: DEEPSLATE_TILE_STAIRS
+        buy: 1.66
+        sell: -1
+      deepslate_tile_slab:
+        material: DEEPSLATE_TILE_SLAB
+        buy: 0.84
+        sell: -1
+      chiseled_deepslate:
+        material: CHISELED_DEEPSLATE
+        buy: 1.5
+        sell: -1
+      cracked_deepslate_bricks:
+        material: CRACKED_DEEPSLATE_BRICKS
+        buy: 1.58
+        sell: -1
+      cracked_deepslate_tiles:
+        material: CRACKED_DEEPSLATE_TILES
+        buy: 1.66
+        sell: -1
+      blackstone:
+        material: BLACKSTONE
+        buy: 1.5
+        sell: -1
+      blackstone_stairs:
+        material: BLACKSTONE_STAIRS
+        buy: 1.58
+        sell: -1
+      blackstone_slab:
+        material: BLACKSTONE_SLAB
+        buy: 0.8
+        sell: -1
+      polished_blackstone:
+        material: POLISHED_BLACKSTONE
+        buy: 1.58
+        sell: -1
+      polished_blackstone_stairs:
+        material: POLISHED_BLACKSTONE_STAIRS
+        buy: 1.58
+        sell: -1
+      polished_blackstone_slab:
+        material: POLISHED_BLACKSTONE_SLAB
+        buy: 0.8
+        sell: -1
+  page3:
+    items:
+      polished_blackstone_bricks:
+        material: POLISHED_BLACKSTONE_BRICKS
+        buy: 1.58
+        sell: -1
+      polished_blackstone_brick_stairs:
+        material: POLISHED_BLACKSTONE_BRICK_STAIRS
+        buy: 1.58
+        sell: -1
+      polished_blackstone_brick_slab:
+        material: POLISHED_BLACKSTONE_BRICK_SLAB
+        buy: 0.8
+        sell: -1
+      cracked_polished_blackstone_bricks:
+        material: CRACKED_POLISHED_BLACKSTONE_BRICKS
+        buy: 1.66
+        sell: -1
+      chiseled_polished_blackstone:
+        material: CHISELED_POLISHED_BLACKSTONE
+        buy: 1.58
+        sell: -1
+      gilded_blackstone:
+        material: GILDED_BLACKSTONE
+        buy: 34
+        sell: -1
+      tuff:
+        material: TUFF
+        buy: 4
+        sell: -1
+      tuff_stairs:
+        material: TUFF_STAIRS
+        buy: 4.2
+        sell: -1
+      tuff_slab:
+        material: TUFF_SLAB
+        buy: 2.1
+        sell: -1
+      tuff_bricks:
+        material: TUFF_BRICKS
+        buy: 4.2
+        sell: -1
+      tuff_brick_stairs:
+        material: TUFF_BRICK_STAIRS
+        buy: 4.2
+        sell: -1
+      tuff_brick_slab:
+        material: TUFF_BRICK_SLAB
+        buy: 2.1
+        sell: -1
+      chiseled_tuff:
+        material: CHISELED_TUFF
+        buy: 4.2
+        sell: -1
+      chiseled_tuff_bricks:
+        material: CHISELED_TUFF_BRICKS
+        buy: 4.2
+        sell: -1
+      polished_tuff:
+        material: POLISHED_TUFF
+        buy: 4.2
+        sell: -1
+      polished_tuff_stairs:
+        material: POLISHED_TUFF_STAIRS
+        buy: 4.2
+        sell: -1
+      polished_tuff_slab:
+        material: POLISHED_TUFF_SLAB
+        buy: 2.1
+        sell: -1
+      basalt:
+        material: BASALT
+        buy: 2.86
+        sell: -1
+      polished_basalt:
+        material: POLISHED_BASALT
+        buy: 6.86
+        sell: -1
+      smooth_basalt:
+        material: SMOOTH_BASALT
+        buy: 6.86
+        sell: -1
+      nether_bricks:
+        material: NETHER_BRICKS
+        buy: 1.78
+        sell: -1
+      nether_brick_stairs:
+        material: NETHER_BRICK_STAIRS
+        buy: 1.86
+        sell: -1
+      nether_brick_slab:
+        material: NETHER_BRICK_SLAB
+        buy: 0.94
+        sell: -1
+      cracked_nether_bricks:
+        material: CRACKED_NETHER_BRICKS
+        buy: 1.86
+        sell: -1
+      chiseled_nether_bricks:
+        material: CHISELED_NETHER_BRICKS
+        buy: 0.98
+        sell: -1
+      red_nether_bricks:
+        material: RED_NETHER_BRICKS
+        buy: 16.32
+        sell: -1
+      red_nether_brick_stairs:
+        material: RED_NETHER_BRICK_STAIRS
+        buy: 17.12
+        sell: -1
+      red_nether_brick_slab:
+        material: RED_NETHER_BRICK_SLAB
+        buy: 8.56
+        sell: -1
+  page4:
+    items:
+      end_stone:
+        material: END_STONE
+        buy: 10
+        sell: -1
+      end_stone_bricks:
+        material: END_STONE_BRICKS
+        buy: 10.5
+        sell: -1
+      end_stone_brick_stairs:
+        material: END_STONE_BRICK_STAIRS
+        buy: 10.5
+        sell: -1
+      end_stone_brick_slab:
+        material: END_STONE_BRICK_SLAB
+        buy: 5.26
+        sell: -1
+      calcite:
+        material: CALCITE
+        buy: 4
+        sell: -1
+      bricks:
+        material: BRICKS
+        buy: 185.22
+        sell: -1
+      brick_stairs:
+        material: BRICK_STAIRS
+        buy: 194.5
+        sell: -1
+      brick_slab:
+        material: BRICK_SLAB
+        buy: 97.26
+        sell: -1

@@ -1,0 +1,17 @@
+# Admin shop du SMP (EconomyShopGUI), copié par ./deploy.sh. buy = prix payé par le joueur, sell = prix reçu, pour « stack-size » items (1 sinon), -1 = impossible.
+enable: true
+title: '&8&lVendre tes minerais'
+slot: 31
+item:
+  displayname: '&b&lVendre tes minerais'
+  material: DIAMOND
+fill-item:
+  material: GRAY_STAINED_GLASS_PANE
+  displayname: ' '
+item-layout:
+- 0 0 0 0 0 0 0 0 0
+- 0 1 1 1 1 1 1 1 0
+- 0 1 1 1 1 1 1 1 0
+- 0 1 1 1 1 1 1 1 0
+- 0 1 1 1 1 1 1 1 0
+- 0 0 0 0 0 0 0 0 0

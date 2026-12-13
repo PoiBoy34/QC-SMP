@@ -1,0 +1,25 @@
+# Admin shop du SMP (EconomyShopGUI), copié par ./deploy.sh. buy = prix payé par le joueur, sell = prix reçu, pour « stack-size » items (1 sinon), -1 = impossible.
+pages:
+  page1:
+    gui-rows: 3
+    items:
+      oak_log:
+        material: OAK_LOG
+        section: wood
+        displayname: '&f&lBois'
+        slot: 11
+      stone_bricks:
+        material: STONE_BRICKS
+        section: stone
+        displayname: '&f&lPierre'
+        slot: 13
+      moss_block:
+        material: MOSS_BLOCK
+        section: natural
+        displayname: '&f&lBlocs naturels'
+        slot: 15
+      glass:
+        material: GLASS
+        section: decorative_blocks
+        displayname: '&f&lBlocs décoratifs'
+        slot: 17

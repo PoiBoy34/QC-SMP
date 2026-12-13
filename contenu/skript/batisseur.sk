@@ -1,0 +1,98 @@
+# Rôle « bâtisseur » (serveur spawn seulement) : construire au spawn en créatif, et rien d'autre.
+# Donner le rôle : batisseurs dans serveur/config.yml, ou en console : lp user <pseudo, ou UUID si Bedrock> parent add batisseur
+# Ses seuls droits (tasks/minecraft.yml) sont lqdm.batisseur et le passe-droit de construction de WorldGuard,
+# tous deux limités au serveur spawn. Pas op : ni /setworldspawn, ni /gamemode, ni /tp, ni WorldEdit, ni /rg.
+# Les op ne sont pas limités par ce script.
+
+command /crea:
+	aliases: creatif, build
+	description: Bâtisseurs : passe en créatif au spawn, ou en revient.
+	permission: lqdm.batisseur
+	executable by: players
+	cooldown: 2 seconds
+	trigger:
+		if gamemode of player is creative:
+			set gamemode of player to adventure
+			clear player's inventory
+			donnerBoussole(player)
+			send "§a[Bâtisseur] §fMode créatif §cdésactivé§f."
+		else:
+			set gamemode of player to creative
+			send "§a[Bâtisseur] §fMode créatif §aactivé§f. Refais §e/crea §fquand tu as fini."
+			send "§7Interdit : TNT, lave, feu, œufs de monstres, portails, et le point d'apparition (3x3 blocs)."
+
+# Le créatif ne survit jamais à une déconnexion, ni au retrait du rôle.
+on join:
+	player is not op
+	gamemode of player is creative or spectator
+	set gamemode of player to adventure
+	clear player's inventory
+
+every 3 seconds:
+	loop all players:
+		loop-player is not op
+		gamemode of loop-player is creative or spectator
+		loop-player doesn't have permission "lqdm.batisseur"
+		set gamemode of loop-player to adventure
+		clear loop-player's inventory
+		send "§c[Bâtisseur] Tu n'as plus accès au mode créatif." to loop-player
+
+# Le point d'apparition : 3x3 blocs, du sol jusqu'à 3 blocs au-dessus. Ni cassé, ni bouché.
+function zoneApparition(l: location) :: boolean:
+	set {_s} to spawn of world "world"
+	if abs(floor(x-coordinate of {_l}) - floor(x-coordinate of {_s})) > 1:
+		return false
+	if abs(floor(z-coordinate of {_l}) - floor(z-coordinate of {_s})) > 1:
+		return false
+	set {_dy} to floor(y-coordinate of {_l}) - floor(y-coordinate of {_s})
+	if {_dy} < -1:
+		return false
+	if {_dy} > 2:
+		return false
+	return true
+
+# Ce qui explose, brûle, coule, fait apparaître des monstres ou change de monde.
+function objetInterdit(i: item) :: boolean:
+	set {_t} to "%type of {_i}%"
+	if {_t} contains "spawn egg":
+		return true
+	if {_t} contains "command block":
+		return true
+	if {_t} contains "tnt":
+		return true
+	if {_t} contains "spawner":
+		return true
+	if {_t} contains "crystal":
+		return true
+	if {_t} contains "lava":
+		return true
+	loop "respawn anchor", "flint and steel", "fire charge", "wither skeleton skull", "wither skull", "end portal frame", "dispenser", "structure block", "jigsaw", "barrier", "light", "bedrock" and "dragon egg":
+		if {_t} is loop-value:
+			return true
+	return false
+
+on break:
+	player is not op
+	zoneApparition(location of event-block) is true
+	cancel event
+	send action bar "§cPoint d'apparition : on n'y touche pas." to player
+
+on place:
+	player is not op
+	if zoneApparition(location of event-block) is true:
+		cancel event
+		send action bar "§cPoint d'apparition : laisse-le libre." to player
+		stop
+	if objetInterdit(event-block's type) is true:
+		cancel event
+		send action bar "§cBloc interdit au spawn." to player
+
+on right click:
+	player is not op
+	gamemode of player is creative
+	if objetInterdit(player's tool) is true:
+		cancel event
+		send action bar "§cObjet interdit au spawn." to player
+	else if objetInterdit(player's offhand tool) is true:
+		cancel event
+		send action bar "§cObjet interdit au spawn." to player

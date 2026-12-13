@@ -119,6 +119,13 @@ services:
         {{ url_openaudiomc }}
         {{ url_skript_reflect }}
         {{ url_jeipaperbridge }}
+{% if s.type == 'smp' %}
+        {{ url_vault }}
+        {{ url_economie }}
+        {{ url_claims }}
+        {{ url_shop }}
+        {{ url_marche }}
+{% endif %}
 {% if url_pack_contenu %}
       # Textures des items custom pour les joueurs Java sans le launcher (le launcher l'installe
       # déjà et l'accepte d'office). Sans SHA1 : toujours la dernière version poussée sur GitHub.
