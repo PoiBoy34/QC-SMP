@@ -1,0 +1,143 @@
+# Copié par ./deploy.sh. Réduit de moitié le 13 décembre 2026 : deux fois moins de créatures au maximum
+# (maxPerWorld) et deux fois moins souvent (spawnIntervalSeconds). Origine : 45 s/6, 60 s/4, 45 s/6.
+#
+# ChristmasSeason - festive mobs
+#
+# Wichtel are mischievous baby zombies, elves are helpful allays, snowmen throw snowballs.
+# 'enabled' switches a whole mob type, 'steal.*', 'pranks.enabled' and 'helpers.enabled'
+# switch a group, and every single feature below has its own switch.
+# Players can opt out of each mob type with /xmasoptout.
+# Mischief (stealing, pranks) and crop growing never happen inside WorldGuard regions or
+# GriefPrevention claims.
+
+# Per-player spawn caps (0 = disabled): counts matching mobs within spawning.nearRadius blocks
+spawning:
+  nearRadius: 48
+
+wichtel:
+  enabled: true
+  spawnIntervalSeconds: 90
+  maxPerWorld: 3            # counted per world
+  maxNearPlayer: 0
+  lifetimeSeconds: 240
+  world: "world"            # extra world besides the snow worlds, empty = snow worlds only
+  stealRadius: 3.2          # reach for decoration items and stolen items
+
+  # Carry off one item lying on the ground or sitting in an item frame; it goes back to its
+  # frame or spot when the Wichtel dies or disappears. Never near a recent player death,
+  # never shulker boxes or bundles, never fixed item frames.
+  steal:
+    items: true
+    itemFrames: true
+    chance: 0.25            # chance per check (every 2 s) to take an item in reach
+    blacklist: []           # materials that are never taken, e.g. - ELYTRA
+
+  # Harmless pranks on players nearby (never on players in creative or spectator mode)
+  pranks:
+    enabled: true
+    chance: 0.1             # chance per check (every 2 s) that a Wichtel plays a prank
+    radius: 8               # players within this distance can be pranked
+    playerCooldownSeconds: 90   # a player is pranked at most once in this time
+    runAway: true           # a Wichtel carrying loot runs away from players
+    snowball: true          # throws a snowball (no damage, slight knockback)
+    tieShoes: true          # ties the shoelaces together: 3 s of Slowness
+    doorsAndCandles: true   # opens or closes a wooden door, trapdoor or gate, blows out candles
+    hide: true              # turns invisible for 5 s
+  # Custom look, the Wichtel stays a baby zombie underneath
+  #   vanilla: normal baby zombie
+  #   head:    wears a player head with your texture - works for every player, no resource pack
+  #            headTexture: the "Value" (Base64) of a head, e.g. from minecraft-heads.com,
+  #            a textures.minecraft.net URL or just the texture hash
+  #   model:   wears an item with a model from your resource pack (item_model "namespace:name");
+  #            the zombie itself turns invisible, so the model is the whole Wichtel. Players
+  #            without the pack see a missing texture.
+  #            hideZombie: false keeps the zombie visible with its outfit; the model is then
+  #            worn as a head (e.g. a face with a pointed hat) and turns with it.
+  #   outfit:  clothes on top of vanilla or head (with model only if hideZombie is off). No armor,
+  #            never dropped. A head look replaces the outfit's helmet.
+  #            helmet/chestplate/leggings/boots: dyed leather as hex color (e.g. "#2E7D32"),
+  #            empty = not worn.
+  #            equipment: an equipment texture from your resource pack ("namespace:name" for
+  #            assets/namespace/equipment/name.json). It is worn on all four pieces, so the pack
+  #            can give the Wichtel a complete look that moves with it.
+  appearance:
+    mode: vanilla
+    headTexture: ""
+    model: ""
+    hideZombie: true
+    outfit:
+      helmet: ""
+      chestplate: ""
+      leggings: ""
+      boots: ""
+      equipment: ""
+
+elves:
+  enabled: true
+  spawnIntervalSeconds: 120
+  maxPerWorld: 2
+  maxNearPlayer: 0
+  lifetimeSeconds: 240
+  world: ""                 # extra world besides the snow worlds, empty = snow worlds only
+
+  # Friendly help for players nearby
+  helpers:
+    enabled: true
+    chance: 0.15            # chance per check (every 2 s) that an elf helps a player
+    radius: 10              # players and items within this distance
+    playerCooldownSeconds: 120  # heal, treats and gift trail reach a player at most once in this time
+    returnLoot: true        # flies loot back to its item frame, its owner or its spot (off = back by magic)
+    chaseWichtel: true      # chases a Wichtel carrying loot and takes it off it
+    heal: true              # a few seconds of Regeneration for players low on health
+    healBelowHealth: 8      # health points (2 = one heart)
+    giftTrail: true         # sparkle trail towards the nearest gift
+    treats: true            # hands over baked goods
+    treatDistance: 3        # only to players this close to the elf
+    treatItems:             # "MATERIAL:amount", one is picked at random
+      - COOKIE:3
+      - PUMPKIN_PIE:1
+      - CAKE:1
+    growCrops: true         # crops nearby grow one stage
+  # Custom look (see wichtel.appearance): the allay turns invisible and carries the look on top.
+  # A model does not move by itself, so it can hover and flap wings:
+  #   scale/offsetY: size and height of the look
+  #   bob:           hover height in blocks (e.g. 0.08), 0 = still
+  #   wings.model:   wing model from your resource pack, drawn from the model centre towards +X;
+  #                  it is shown twice (left and right) and flaps. Empty = no wings.
+  #   wings.offsetY / offsetBack: hinge position relative to the look's centre, in blocks
+  #   wings.strokeTicks: ticks per wing stroke, lower = faster
+  appearance:
+    mode: vanilla
+    headTexture: ""
+    model: ""
+    scale: 1.0
+    offsetY: 0.0
+    bob: 0.0
+    wings:
+      model: ""
+      offsetY: 0.05
+      offsetBack: 0.1
+      strokeTicks: 4
+
+snowmen:
+  enabled: true
+  spawnIntervalSeconds: 90
+  maxPerWorld: 3
+  maxNearPlayer: 0
+  lifetimeSeconds: 600      # 0 = snowmen stay until /xmas off
+  # Snowballs at players and hostile mobs in sight, without damage (knockback only)
+  attackIntervalSeconds: 3
+  attackChance: 0.5         # chance per interval to throw
+  range: 12.0
+  attackPlayers: true       # opted-out players and xmas.bypass.snowmen are never targeted
+  attackMobs: true
+  # Custom look (see wichtel.appearance): the snow golem turns invisible and carries the look on top.
+  # scale/offsetY: size and height of the look; bob: hover height in blocks, 0 = still
+  # (wings work as for elves).
+  appearance:
+    mode: vanilla
+    headTexture: ""
+    model: ""
+    scale: 1.0
+    offsetY: 0.0
+    bob: 0.0

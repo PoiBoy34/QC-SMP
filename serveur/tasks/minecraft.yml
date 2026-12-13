@@ -291,13 +291,14 @@
     group: "{{ uid_mc }}"
     mode: "0750"
 
-- name: Christmas Season (SMP) — config (français, calendrier, calendrier de l'Avent)
+- name: Christmas Season (SMP) — config (français, calendrier de l'Avent) et créatures
   ansible.builtin.copy:
-    src: "{{ playbook_dir }}/fichiers/christmas-season/config.yml"
-    dest: "{{ base }}/serveurs/smp/plugins/christmas-season/config.yml"
+    src: "{{ playbook_dir }}/fichiers/christmas-season/{{ item }}"
+    dest: "{{ base }}/serveurs/smp/plugins/christmas-season/{{ item }}"
     owner: "{{ uid_mc }}"
     group: "{{ uid_mc }}"
     mode: "0640"
+  loop: [config.yml, mobs.yml]
   register: xmas_config
 
 # Claims (SimpleClaimSystem) et argent (OpenEco) : lus au démarrage du SMP.
